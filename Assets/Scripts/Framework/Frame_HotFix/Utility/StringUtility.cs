@@ -1,0 +1,1446 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+using System.Text.RegularExpressions;
+using UnityEngine;
+using static UnityUtility;
+using static FrameUtility;
+using static FrameDefine;
+using static FrameBaseDefine;
+using static FrameBaseUtility;
+
+// 字符串相关工具函数类
+public class StringUtility
+{
+	public static char[] mHexUpperChar = new char[] { 'A', 'B', 'C', 'D', 'E', 'F' };   // 十六进制中的大写字母
+	public static char[] mHexLowerChar = new char[] { 'a', 'b', 'c', 'd', 'e', 'f' };	// 十六进制中的小写字母
+	private static string mHexString = "ABCDEFabcdef0123456789";                        // 十六进制中的所有字符
+	private static Dictionary<string, string> mInvalidParamChars;                       // invalid characters that cannot be found in a valid method-verb or http header
+	private static List<char> mChineseSymbol;                                           // 中文的标点
+	private static string[] mChineseNumber = { "零", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十" };
+	public const string EMPTY = "";                                                     // 表示空字符串
+	// 只能使用{index}拼接
+	public static string format(string format, string args)
+	{
+		using var a = new MyStringBuilderScope(out var builder);
+		builder.add(format);
+		string indexStr = "{0}";
+		if (format.findFirstSubstr(indexStr) >= 0)
+		{
+			builder.replaceAll(indexStr, args);
+		}
+		return builder.ToString();
+	}
+	// 只能使用{index}拼接
+	public static string format(string format, string args0, string args1)
+	{
+		using var a = new MyStringBuilderScope(out var builder);
+		builder.add(format);
+		string indexStr0 = "{0}";
+		if (format.findFirstSubstr(indexStr0) >= 0)
+		{
+			builder.replaceAll(indexStr0, args0);
+		}
+		string indexStr1 = "{1}";
+		if (format.findFirstSubstr(indexStr1) >= 0)
+		{
+			builder.replaceAll(indexStr1, args1);
+		}
+		return builder.ToString();
+	}
+	// 只能使用{index}拼接
+	public static string format(string format, string args0, string args1, string args2)
+	{
+		using var a = new MyStringBuilderScope(out var builder);
+		builder.add(format);
+		string indexStr0 = "{0}";
+		if (format.findFirstSubstr(indexStr0) >= 0)
+		{
+			builder.replaceAll(indexStr0, args0);
+		}
+		string indexStr1 = "{1}";
+		if (format.findFirstSubstr(indexStr1) >= 0)
+		{
+			builder.replaceAll(indexStr1, args1);
+		}
+		string indexStr2 = "{2}";
+		if (format.findFirstSubstr(indexStr2) >= 0)
+		{
+			builder.replaceAll(indexStr2, args2);
+		}
+		return builder.ToString();
+	}
+	public static string format(string format, Span<int> args)
+	{
+		if (args.Length == 0)
+		{
+			return format;
+		}
+
+		using var a = new MyStringBuilderScope2(out var builder, out var helpBuilder);
+		builder.add(format);
+		int index = 0;
+		while (index < args.Length)
+		{
+			helpBuilder.clear();
+			helpBuilder.add("{", index.IToS(), "}");
+			string indexStr = helpBuilder.ToString();
+			if (format.findFirstSubstr(indexStr) >= 0)
+			{
+				builder.replaceAll(indexStr, args[index].IToS());
+			}
+			++index;
+		}
+		return builder.ToString();
+	}
+	public static string format(string format, string[] args)
+	{
+		if (args.count() == 0)
+		{
+			return format;
+		}
+
+		using var a = new MyStringBuilderScope2(out var builder, out var helpBuilder);
+		builder.add(format);
+		int index = 0;
+		while (index < args.Length)
+		{
+			helpBuilder.clear();
+			helpBuilder.add("{", index.IToS(), "}");
+			string indexStr = helpBuilder.ToString();
+			if (format.findFirstSubstr(indexStr) >= 0)
+			{
+				builder.replaceAll(indexStr, args[index]);
+			}
+			++index;
+		}
+		return builder.ToString();
+	}
+	public static string format(string format, List<string> args)
+	{
+		if (args.count() == 0)
+		{
+			return format;
+		}
+
+		using var a = new MyStringBuilderScope2(out var builder, out var helpBuilder);
+		builder.add(format);
+		int index = 0;
+		while (index < args.Count)
+		{
+			helpBuilder.clear();
+			helpBuilder.add("{", index.IToS(), "}");
+			string indexStr = helpBuilder.ToString();
+			if (format.findFirstSubstr(indexStr) >= 0)
+			{
+				builder.replaceAll(indexStr, args[index]);
+			}
+			++index;
+		}
+		return builder.ToString();
+	}
+	public static string format(string format, List<int> args)
+	{
+		using var a = new MyStringBuilderScope2(out var builder, out var helpBuilder);
+		builder.add(format);
+		int index = 0;
+		while (index < args.Count)
+		{
+			helpBuilder.clear();
+			helpBuilder.add("{", index.IToS(), "}");
+			string indexStr = helpBuilder.ToString();
+			if (format.findFirstSubstr(indexStr) >= 0)
+			{
+				builder.replaceAll(indexStr, args[index].IToS());
+			}
+			++index;
+		}
+		return builder.ToString();
+	}
+	public static string format(string format, List<float> args)
+	{
+		using var a = new MyStringBuilderScope2(out var builder, out var helpBuilder);
+		builder.add(format);
+		int index = 0;
+		while (index < args.Count)
+		{
+			helpBuilder.clear();
+			helpBuilder.add("{", index.IToS(), "}");
+			string indexStr = helpBuilder.ToString();
+			if (format.findFirstSubstr(indexStr) >= 0)
+			{
+				builder.replaceAll(indexStr, args[index].FToS());
+			}
+			++index;
+		}
+		return builder.ToString();
+	}
+	public static int getFirstNumberPos(string str)
+	{
+		for (int i = 0; i < str.Length; ++i)
+		{
+			if (str[i] <= '9' && str[i] >= '0')
+			{
+				return i;
+			}
+		}
+		return -1;
+	}
+	public static int getLastNotNumberPos(string str)
+	{
+		int strLen = str.Length;
+		for (int i = 0; i < strLen; ++i)
+		{
+			if (str[strLen - i - 1] > '9' || str[strLen - i - 1] < '0')
+			{
+				return strLen - i - 1;
+			}
+		}
+		return -1;
+	}
+	// 获取字符串除了末尾数字以外的字符串,比如abc123返回abc
+	public static string getNotNumberSubString(string str)
+	{
+		return str.startString(getLastNotNumberPos(str) + 1);
+	}
+	// 获取字符串最后的数字,比如abc123返回123
+	public static int getLastNumber(string str)
+	{
+		int lastPos = getLastNotNumberPos(str);
+		if (lastPos == -1)
+		{
+			return -1;
+		}
+		string numStr = str.removeStartCount(lastPos + 1);
+		return !numStr.isEmpty() ? numStr.SToI() : 0;
+	}
+	// 移除整个stream中的最后一个出现过的字符key
+	public static void removeLast(ref string stream, char key)
+	{
+		int lastCommaPos = stream.LastIndexOf(key);
+		if (lastCommaPos != -1)
+		{
+			stream = stream.Remove(lastCommaPos, 1);
+		}
+	}
+	// 去掉整个stream中最后一个出现过的逗号
+	public static void removeLastComma(ref string stream)
+	{
+		removeLast(ref stream, ',');
+	}
+	// 解析一个数组类型的json字符串,并将每一个元素的字符串放入elementList中
+	public static void decodeJsonArray(string json, List<string> elementList)
+	{
+		elementList.Clear();
+		if (json.isEmpty())
+		{
+			return;
+		}
+		// 如果不是数组类型则无法解析
+		if (json[0] != '[' || json[^1] != ']')
+		{
+			return;
+		}
+		if (json.Contains('{'))
+		{
+			int curIndex = 0;
+			while (true)
+			{
+				int startIndex = json.IndexOf('{', curIndex);
+				if (startIndex < 0)
+				{
+					break;
+				}
+				int endIndex = json.IndexOf('}', startIndex);
+				if (endIndex < 0)
+				{
+					break;
+				}
+				elementList.Add(json.range(startIndex + 1, endIndex));
+				curIndex = endIndex + 1;
+			}
+		}
+		else
+		{
+			elementList.addRange(json.range(1, json.Length - 1).split(','));
+		}
+	}
+	// 解析一个json的结构体,需要所有参数都是字符串类型的
+	public static void decodeJsonStruct(string json, Dictionary<string, string> paramList)
+	{
+		paramList.Clear();
+		if (json.isEmpty())
+		{
+			return;
+		}
+		json = json.removeStart("{");
+		json = json.removeEnd("}");
+		json = json.removeAll('\r', '\n', '\t');
+		using var a = new ListScope<string>(out var tempStrList);
+		bool inString = false;
+		int lastElementStart = 0;
+		for (int i = 0; i < json.Length; ++i)
+		{
+			// 遍历到了最后一个字符,则直接放入列表
+			if (i == json.Length - 1)
+			{
+				tempStrList.Add(json.range(lastElementStart, i));
+				break;
+			}
+			// 遇到双引号就是切换是否为字符串的标记
+			if (json[i] == '\"')
+			{
+				inString = !inString;
+				continue;
+			}
+			// 在非字符串中遇到了逗号,表示元素的分隔
+			if (!inString && json[i] == ',')
+			{
+				tempStrList.Add(json.range(lastElementStart, i));
+				// 跳过这个逗号
+				lastElementStart = i + 1;
+			}
+		}
+
+		for (int i = 0; i < tempStrList.Count; ++i)
+		{
+			string[] param = tempStrList[i].split(':');
+			if (param.count() != 2)
+			{
+				continue;
+			}
+			paramList.Add(param[0].removeAll('\"'), param[1].removeStartEmpty().removeAll('\"'));
+		}
+	}
+	// 绝对路径转换到相对于Asset的路径
+	public static void fullPathToProjectPath(ref string path)
+	{
+		if (path.isEmpty())
+		{
+			return;
+		}
+		path = P_ASSETS_PATH + path.removeStartCount(F_ASSETS_PATH.Length);
+	}
+	public static string fullPathToProjectPath(string path)
+	{
+		if (path.isEmpty() || !path.startWith(F_PROJECT_PATH))
+		{
+			return path;
+		}
+		return P_ASSETS_PATH + path.removeStartCount(F_ASSETS_PATH.Length);
+	}
+	public static void projectPathToFullPath(ref string path)
+	{
+		if (path.isEmpty() || !path.startWith(ASSETS))
+		{
+			return;
+		}
+		if (path == ASSETS)
+		{
+			path = F_ASSETS_PATH;
+			return;
+		}
+		path = F_ASSETS_PATH + path.removeStartCount(ASSETS.Length + 1);
+	}
+	public static string projectPathToFullPath(string path)
+	{
+		if (path.isEmpty())
+		{
+			return path;
+		}
+		if (path == ASSETS)
+		{
+			return F_ASSETS_PATH;
+		}
+		return F_ASSETS_PATH + path.removeStartCount(ASSETS.Length + 1);
+	}
+	public static string getFirstFolderName(string str)
+	{
+		str = str.rightToLeft();
+		int firstPos = str.IndexOf('/');
+		if (firstPos != -1)
+		{
+			return str.startString(firstPos);
+		}
+		return EMPTY;
+	}
+	// 从文件路径中得到最后一级的文件夹名
+	public static string getFolderName(string str)
+	{
+		using var a = new MyStringBuilderScope(out var builder);
+		builder.add(str);
+		builder.rightToLeft();
+
+		// 如果有文件名,则先去除文件名
+		int namePos = builder.lastIndexOf('/');
+		int dotPos = builder.lastIndexOf('.');
+		if (dotPos > namePos)
+		{
+			builder.remove(namePos);
+		}
+
+		// 如果是以/结尾的,则去除结尾的/
+		if (builder[^1] == '/')
+		{
+			builder.remove(builder.Length - 1);
+		}
+
+		// 再去除当前目录的父级目录
+		namePos = builder.lastIndexOf('/');
+		if (namePos >= 0)
+		{
+			builder.remove(0, namePos + 1);
+		}
+		return builder.ToString();
+	}
+	// 得到文件路径
+	public static string getFilePath(string fileName, bool keepEndSlash = false)
+	{
+		if (isMainThread())
+		{
+			using var a = new MyStringBuilderScope(out var builder);
+			builder.add(fileName);
+			builder.rightToLeft();
+			// 从倒数第二个开始,因为即使最后一个是/也需要忽略
+			int lastPos = builder.lastIndexOf('/', builder.Length - 2);
+			if (lastPos < 0)
+			{
+				return EMPTY;
+			}
+			builder.remove(lastPos + (keepEndSlash ? 1 : 0));
+			return builder.ToString();
+		}
+		else
+		{
+			using var a = new ClassThreadScope<MyStringBuilder>(out var builder);
+			builder.add(fileName);
+			builder.rightToLeft();
+			// 从倒数第二个开始,因为即使最后一个是/也需要忽略
+			int lastPos = builder.lastIndexOf('/', builder.Length - 2);
+			if (lastPos < 0)
+			{
+				return EMPTY;
+			}
+			builder.remove(lastPos + (keepEndSlash ? 1 : 0));
+			return builder.ToString();
+		}
+	}
+	// 获取文件名,带后缀
+	public static string getFileNameWithSuffix(string str)
+	{
+		using var a = new MyStringBuilderScope(out var builder);
+		builder.add(str);
+		builder.rightToLeft();
+		int dotPos = builder.lastIndexOf('/');
+		if (dotPos != -1)
+		{
+			builder.remove(0, dotPos + 1);
+		}
+		return builder.ToString();
+	}
+	public static string getFileNameThread(string str)
+	{
+		string builder = str.rightToLeft();
+		int dotPos = builder.LastIndexOf('/');
+		if (dotPos != -1)
+		{
+			builder = builder[(dotPos + 1)..];
+		}
+		return builder;
+	}
+	// 获得文件的后缀名,带.号
+	public static string getFileSuffix(string file)
+	{
+		int dotPos = file.IndexOf('.', file.LastIndexOf('/').clampMin());
+		if (dotPos != -1)
+		{
+			return file.removeStartCount(dotPos);
+		}
+		return EMPTY;
+	}
+	// 移除文件的后缀名
+	public static string removeSuffix(string str)
+	{
+		if (str == null)
+		{
+			return null;
+		}
+		using var a = new MyStringBuilderScope(out var builder);
+		builder.add(str);
+		builder.rightToLeft();
+		// 移除后缀
+		int dotPos = builder.lastIndexOf('.');
+		if (dotPos != -1)
+		{
+			builder.remove(dotPos);
+		}
+		return builder.ToString();
+	}
+	// 获取不带后缀的文件名
+	public static string getFileNameNoSuffixNoDir(string str)
+	{
+		if (str == null)
+		{
+			return null;
+		}
+		using var a = new MyStringBuilderScope(out var builder);
+		builder.add(str);
+		builder.rightToLeft();
+		int namePos = builder.lastIndexOf('/');
+		if (namePos != -1)
+		{
+			builder.remove(0, namePos + 1);
+		}
+		// 移除后缀
+		int dotPos = builder.lastIndexOf('.');
+		if (dotPos != -1)
+		{
+			builder.remove(dotPos);
+		}
+		return builder.ToString();
+	}
+	// 如果路径最后有斜杠,则移除结尾的斜杠
+	public static void removeEndSlash(ref string path)
+	{
+		if (path.isEmpty())
+		{
+			return;
+		}
+		if (path[^1] == '/' || path[^1] == '\\')
+		{
+			path = path.startString(path.Length - 1);
+		}
+	}
+	public static string removeEndSlash(string path)
+	{
+		if (path.isEmpty())
+		{
+			return path;
+		}
+		if (path[^1] == '/' || path[^1] == '\\')
+		{
+			path = path.startString(path.Length - 1);
+		}
+		return path;
+	}
+	public static string replaceSuffix(string fileName, string suffix)
+	{
+		return removeSuffix(fileName) + suffix;
+	}
+	public static char[] generateOtherASCII(params char[] exclude)
+	{
+		int curCount = 0;
+		char[] ascii = new char[0xFF - exclude.Length];
+		for (int i = 1; i < 0xFF + 1; ++i)
+		{
+			if (exclude.contains((char)i))
+			{
+				continue;
+			}
+			if (curCount >= ascii.Length)
+			{
+				logError("获取ASCII字符数组失败,排除列表中可能存在重复的字符");
+			}
+			ascii[curCount++] = (char)i;
+		}
+		return ascii;
+	}
+	// precision表示小数点后保留几位小数,removeTailZero表示是否去除末尾的0
+	// 给数字字符串以千为单位添加逗号
+	public static void insertNumberComma(ref string str)
+	{
+		int length = str.Length;
+		int commaCount = length / 3;
+		if (length > 0 && length % 3 == 0)
+		{
+			commaCount -= 1;
+		}
+		int insertStart = length % 3;
+		if (insertStart == 0)
+		{
+			insertStart = 3;
+		}
+		insertStart += 3 * (commaCount - 1);
+		using var a = new MyStringBuilderScope(out var builder);
+		builder.add(str);
+		// 从后往前插入
+		for (int i = 0; i < commaCount; ++i)
+		{
+			builder.insert(insertStart, ',');
+			insertStart -= 3;
+		}
+		str = builder.ToString();
+	}
+    public static string insertNumberComma(string str)
+	{
+		string temp = str;
+		insertNumberComma(ref temp);
+		return temp;
+    }
+	// 只能获取小于等于99的中文数字
+	public static string getChineseNumber(int num)
+	{
+		if (num <= 10)
+		{
+			return mChineseNumber[num];
+		}
+		if (num < 100)
+		{
+			int first = num / 10;
+			int second = num % 10;
+			if (second == 0)
+			{
+				return mChineseNumber[first] + mChineseNumber[10];
+			}
+			else
+			{
+				return getChineseNumber(first * 10) + getChineseNumber(second);
+			}
+		}
+		return "";
+	}
+	// 函数名中的int仅表示整数的意思,并非特指int类型
+	public static string intToChineseString(long value)
+	{
+		using var a = new MyStringBuilderScope(out var builder);
+		// 大于1亿
+		if (value >= 100000000)
+		{
+			builder.add((value / 100000000).LToS(), "亿");
+			value %= 100000000;
+		}
+		// 大于1万
+		if (value >= 10000)
+		{
+			builder.add((value / 10000).LToS(), "万");
+			value %= 10000;
+		}
+		if (value > 0)
+		{
+			builder.add(value);
+		}
+		return builder.ToString();
+	}
+	public static int getBytesLength(string str)
+	{
+		byte[] bytes = str.toBytes();
+		for (int i = 0; i < bytes.Length; ++i)
+		{
+			if (bytes[i] == 0)
+			{
+				return i;
+			}
+		}
+		return bytes.Length;
+	}
+	public static bool checkString(string str, string valid, bool showError = true)
+	{
+		if (!isEditor() || str.isEmpty())
+		{
+			return true;
+		}
+		for (int i = 0; i < str.Length; ++i)
+		{
+			if (valid.IndexOf(str[i]) < 0)
+			{
+				if (showError)
+				{
+					logError("不合法的字符串:" + str);
+				}
+				return false;
+			}
+		}
+		return true;
+	}
+	public static bool checkFloatString(string str, string valid = EMPTY)
+	{
+		if (isEditor())
+		{
+			return checkString(str, "-0123456789.E" + valid);
+		}
+		return true;
+	}
+	public static bool checkIntString(string str, string valid = EMPTY)
+	{
+		if (isEditor())
+		{
+			return checkString(str, "-0123456789" + valid);
+		}
+		return true;
+	}
+	public static bool checkUIntString(string str, string valid = EMPTY)
+	{
+		if (isEditor())
+		{
+			return checkString(str, "0123456789" + valid);
+		}
+		return true;
+	}
+	public static string checkNickName(string name, bool removeOrTransfer)
+	{
+		if (removeOrTransfer)
+		{
+			name = name.removeAll('&');
+			name = name.removeAll('\\');
+		}
+		else
+		{
+			name = name.replaceAll("&", "%26");
+			name = name.replaceAll("\\", "%5C%5C");
+		}
+		return name;
+	}
+	public static string bytesToHEXString(byte[] byteList, int offset = 0, int count = 0, bool addSpace = true, bool upperOrLower = true)
+	{
+		if (isMainThread())
+		{
+			using var a = new MyStringBuilderScope(out var builder);
+			int byteCount = count > 0 ? count : byteList.Length - offset;
+			byteCount = byteCount.clamp(0, byteList.Length - offset);
+			for (int i = 0; i < byteCount; ++i)
+			{
+				if (addSpace)
+				{
+					builder.byteToHEXString(byteList[i + offset], upperOrLower);
+					builder.addIf(' ', i != byteCount - 1);
+				}
+				else
+				{
+					builder.byteToHEXString(byteList[i + offset], upperOrLower);
+				}
+			}
+			return builder.ToString();
+		}
+		else
+		{
+			StringBuilder builder = new();
+			int byteCount = count > 0 ? count : byteList.Length - offset;
+			byteCount = byteCount.clamp(0, byteList.Length - offset);
+			for (int i = 0; i < byteCount; ++i)
+			{
+				if (addSpace)
+				{
+					byteToHEXStringThread(builder, byteList[i + offset], upperOrLower);
+					if (i != byteCount - 1)
+					{
+						builder.Append(' ');
+					}
+				}
+				else
+				{
+					byteToHEXStringThread(builder, byteList[i + offset], upperOrLower);
+				}
+			}
+			return builder.ToString();
+		}
+	}
+	public static string byteToHEXString(byte value, bool upperOrLower = true)
+	{
+		if (isMainThread())
+		{
+			using var a = new MyStringBuilderScope(out var builder);
+			char[] hexChar = upperOrLower ? mHexUpperChar : mHexLowerChar;
+			// 等效于int high = value / 16;
+			// 等效于int low = value % 16;
+			int high = value >> 4;
+			int low = value & 15;
+			builder.add(high < 10 ? (char)('0' + high) : hexChar[high - 10]);
+			builder.add(low < 10 ? (char)('0' + low) : hexChar[low - 10]);
+			return builder.ToString();
+		}
+		else
+		{
+			StringBuilder builder = new();
+			char[] hexChar = upperOrLower ? mHexUpperChar : mHexLowerChar;
+			// 等效于int high = value / 16;
+			// 等效于int low = value % 16;
+			int high = value >> 4;
+			int low = value & 15;
+			builder.Append(high < 10 ? (char)('0' + high) : hexChar[high - 10]);
+			builder.Append(low < 10 ? (char)('0' + low) : hexChar[low - 10]);
+			return builder.ToString();
+		}
+	}
+	public static void byteToHEXStringThread(StringBuilder builder, byte value, bool upperOrLower = true)
+	{
+		char[] hexChar = upperOrLower ? mHexUpperChar : mHexLowerChar;
+		// 等效于int high = value / 16;
+		// 等效于int low = value % 16;
+		int high = value >> 4;
+		int low = value & 15;
+		builder.Append(high < 10 ? (char)('0' + high) : hexChar[high - 10]);
+		builder.Append(low < 10 ? (char)('0' + low) : hexChar[low - 10]);
+	}
+	public static byte hexStringToByte(string str, int start = 0)
+	{
+		byte highBit = 0;
+		byte lowBit = 0;
+		byte[] strBytes = str.toBytes();
+		byte highBitChar = strBytes[start];
+		byte lowBitChar = strBytes[start + 1];
+		if (highBitChar >= 'A' && highBitChar <= 'F')
+		{
+			highBit = (byte)(10 + highBitChar - 'A');
+		}
+		else if (highBitChar >= 'a' && highBitChar <= 'f')
+		{
+			highBit = (byte)(10 + highBitChar - 'a');
+		}
+		else if (highBitChar >= '0' && highBitChar <= '9')
+		{
+			highBit = (byte)(highBitChar - '0');
+		}
+		if (lowBitChar >= 'A' && lowBitChar <= 'F')
+		{
+			lowBit = (byte)(10 + lowBitChar - 'A');
+		}
+		else if (lowBitChar >= 'a' && lowBitChar <= 'f')
+		{
+			lowBit = (byte)(10 + lowBitChar - 'a');
+		}
+		else if (lowBitChar >= '0' && lowBitChar <= '9')
+		{
+			lowBit = (byte)(lowBitChar - '0');
+		}
+		return (byte)(highBit << 4 | lowBit);
+	}
+	// 返回值表示bytes的有效长度,需要调用releaseHexStringBytes释放数组
+	public static int hexStringToBytes(string str, out byte[] bytes)
+	{
+		bytes = null;
+		str = str.removeAll(' ');
+		checkString(str, mHexString);
+		if (str.isEmpty() || (str.Length & 1) != 0)
+		{
+			return 0;
+		}
+		int dataCount = str.Length >> 1;
+		ARRAY_BYTE_THREAD(out bytes, dataCount.getGreaterPow2());
+		for (int i = 0; i < dataCount; ++i)
+		{
+			bytes[i] = hexStringToByte(str, i << 1);
+		}
+		return dataCount;
+	}
+	public static void releaseHexStringBytes(byte[] bytes)
+	{
+		UN_ARRAY_BYTE_THREAD(ref bytes);
+	}
+	public static string fileSizeString(long size)
+	{
+		// 不足1KB
+		if (size < 1024)
+		{
+			return size.LToS() + "B";
+		}
+		// 不足1MB
+		if (size < 1024 * 1024)
+		{
+			return (size / 1024.0f).FToS(1) + "KB";
+		}
+		// 不足1GB
+		if (size < 1024 * 1024 * 1024)
+		{
+			return (size / (1024.0f * 1024.0f)).FToS(1) + "MB";
+		}
+		// 大于1GB
+		return (size / (1024.0f * 1024.0f * 1024.0f)).FToS(1) + "GB";
+	}
+	public static string addSprite(string originString, string spriteName, float width = 1.0f)
+	{
+		return strcat(originString, "<quad width=", width.FToS(), " sprite=", spriteName, "/>");
+	}
+	public static void addSprite(ref string originString, string spriteName, float width = 1.0f)
+	{
+		originString = addSprite(originString, spriteName, width);
+	}
+	// 在文本显示中将str的颜色设置为color
+	public static string colorStringNoBuilder(string color, string str)
+	{
+		if (str.isEmpty())
+		{
+			return EMPTY;
+		}
+		return "<color=#" + color + ">" + str + "</color>";
+	}
+	// 在文本显示中将str的颜色设置为color
+	public static string colorString(string color, string str)
+	{
+		if (color.isEmpty())
+		{
+			return str;
+		}
+		if (str.isEmpty())
+		{
+			return EMPTY;
+		}
+		return strcat("<color=#", color, ">", str, "</color>");
+	}
+	public static string colorString(string color, string str0, string str1)
+	{
+		return strcat("<color=#", color, ">", str0, str1, "</color>");
+	}
+	public static string colorString(string color, string str0, string str1, string str2)
+	{
+		return strcat("<color=#", color, ">", str0, str1, str2, "</color>");
+	}
+	public static string colorString(string color, string str0, string str1, string str2, string str3)
+	{
+		return strcat("<color=#", color, ">", str0, str1, str2, str3, "</color>");
+	}
+	public static string colorString(string color, string str0, string str1, string str2, string str3, string str4)
+	{
+		return strcat("<color=#", color, ">", str0, str1, str2, str3, str4, "</color>");
+	}
+	public static string colorToRGBString(Color32 color)
+	{
+		return byteToHEXString(color.r) + byteToHEXString(color.g) + byteToHEXString(color.b);
+	}
+	public static string colorToRGBAString(Color32 color)
+	{
+		return byteToHEXString(color.r) + byteToHEXString(color.g) + byteToHEXString(color.b) + byteToHEXString(color.a);
+	}
+	// 将字符转换为小写字母
+	public static char toLower(char c)
+	{
+		if (isUpper(c))
+		{
+			return (char)(c + ('a' - 'A'));
+		}
+		return c;
+	}
+	// 将字符转换为大写字母
+	public static char toUpper(char c)
+	{
+		if (isLower(c))
+		{
+			return (char)(c + ('A' - 'a'));
+		}
+		return c;
+	}
+	// 是否为字母
+	public static bool isLetter(char c) { return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z'; }
+	// 字符是否为小写字母
+	public static bool isLower(char c) { return c >= 'a' && c <= 'z'; }
+	// 字符是否为大写字母
+	public static bool isUpper(char c) { return c >= 'A' && c <= 'Z'; }
+	// 是否为全大写字母
+	public static bool isUpperString(string str)
+	{
+		foreach (char element in str)
+		{
+			if (isLower(element))
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+	// 是否有除数字字母以外的字符
+	public static bool hasSpecialChar(string str)
+	{
+		return Regex.IsMatch(str, "[^0-9a-zA-Z\u4e00-\u9fa5]");
+	}
+	// 是否是整数或浮点数的字符串
+	public static bool isNumeric(string value)
+	{
+		return Regex.IsMatch(value, @"^[+-]?\d*[.]?\d*$");
+	}
+	// 是否为数字
+	public static bool isNumeric(char c) { return c >= '0' && c <= '9'; }
+	public static bool isChinese(char c) { return c >= 0x4E00 && c <= 0x9FBB; }
+	public static bool isASCII(char c) { return c >= 0 && c <= 0x7F; }
+	public static bool hasChinese(string str) 
+	{
+		int length = str.Length;
+		for (int i = 0; i < length; ++i)
+		{
+			if (isChinese(str[i]))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+	// 是否有除了中文和ASCII以外的字符
+	public static bool hasNonChineseASCII(string str)
+	{
+		int length = str.Length;
+		for (int i = 0; i < length; ++i)
+		{
+			if (!isChinese(str[i]) && !isASCII(str[i]))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+	// 计算字符的显示宽度,英文字母的宽度为1,汉字的宽度为2
+	public static int generateCharWidth(string str)
+	{
+		int width = 0;
+		for (int i = 0; i < str.Length; ++i)
+		{
+			width += str[i] <= 0x7F ? 1 : 2;
+		}
+		return width;
+	}
+	// 判断一个字符串是否为有效的手机号
+	public static bool isPhoneNumber(string str)
+	{
+		int length = str.Length;
+		// 手机号固定11位,以1开头
+		if (length != 11 || str[0] != '1')
+		{
+			return false;
+		}
+		for (int i = 0; i < length; ++i)
+		{
+			if (!isNumeric(str[i]))
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+	// 允许中文标点通过检测
+	public static bool hasNonChineseSymbolASCII(string str)
+	{
+		mChineseSymbol ??= new() { '，', '。', '；', '‘', '“', '”', '？', '、', '【', '】', '·', '！', '￥', '…', '（', '）' };
+		int length = str.Length;
+		for (int i = 0; i < length; i++)
+		{
+			if (!isChinese(str[i]) && !isASCII(str[i]) && !mChineseSymbol.Contains(str[i]))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+	public static void line(ref string str, List<string> lines, bool returnLine = true)
+	{
+		foreach (string item in lines)
+		{
+			line(ref str, item, returnLine);
+		}
+	}
+	public static void line(ref string str, string line, bool returnLine = true)
+	{
+		if (returnLine)
+		{
+			str += line + "\r\n";
+		}
+		else
+		{
+			str += line;
+		}
+	}
+	public static string nameToUpper(string sqliteName, bool preUnderLine)
+	{
+		// 根据大写字母拆分
+		using var a = new ListScope<string>(out var macroList);
+		int length = sqliteName.Length;
+		int lastIndex = 0;
+		// 从1开始,因为第0个始终都是大写,会截取出空字符串,最后一个字母也肯不会被分割
+		for (int i = 1; i < length; ++i)
+		{
+			// 以大写字母为分隔符,但是连续的大写字符不能被分隔
+			// 非连续数字也会分隔
+			char curChar = sqliteName[i];
+			char lastChar = sqliteName[i - 1];
+			char nextChar = i + 1 < length ? sqliteName[i + 1] : '\0';
+			if (isUpper(curChar) && (!isUpper(lastChar) || (nextChar != '\0' && !isUpper(nextChar))) ||
+				isNumeric(curChar) && (!isNumeric(lastChar) || (nextChar != '\0' && !isNumeric(nextChar))))
+			{
+				macroList.Add(sqliteName.range(lastIndex, i));
+				lastIndex = i;
+			}
+		}
+		macroList.Add(sqliteName.range(lastIndex, length));
+
+		using var b = new MyStringBuilderScope(out var headerMacro);
+		foreach (string item in macroList)
+		{
+			headerMacro.add("_", item.ToUpper());
+		}
+		if (!preUnderLine)
+		{
+			headerMacro.remove(0, 1);
+		}
+		return headerMacro.ToString();
+	}
+	public static string validateHttpString(string str)
+	{
+		if (mInvalidParamChars == null)
+		{
+			initInvalidChars();
+		}
+		using var a = new MyStringBuilderScope(out var builder);
+		builder.add(str);
+		foreach (var item in mInvalidParamChars)
+		{
+			builder.replaceAll(item.Key, item.Value);
+		}
+		return builder.ToString();
+	}
+	public static int KMPSearch(string str, string pattern)
+	{
+		int[] nextIndex = null;
+		return KMPSearch(str, pattern, ref nextIndex);
+	}
+	public static int KMPSearch(string str, string pattern, ref int[] nextIndex)
+	{
+		int sLen = str.Length;
+		int pLen = pattern.Length;
+		if (pLen == 0 || sLen < pLen)
+		{
+			return -1;
+		}
+		if (nextIndex == null)
+		{
+			generateNextIndex(pattern, out nextIndex);
+		}
+		int i = 0;
+		int j = 0;
+		while (i < sLen && j < pLen)
+		{
+			// 如果j = -1，或者当前字符匹配成功（即S[i] == P[j]），都令i++，j++      
+			if (j == -1 || str[i] == pattern[j])
+			{
+				++i;
+				++j;
+			}
+			else
+			{
+				// 如果j != -1，且当前字符匹配失败（即S[i] != P[j]），则令 i 不变，j = next[j]      
+				// next[j]即为j所对应的next值        
+				j = nextIndex[j];
+			}
+		}
+		if (j == pLen)
+		{
+			return i - j;
+		}
+		return -1;
+	}
+	public static void generateNextIndex(string pattern, out int[] next)
+	{
+		int pLen = pattern.Length;
+		if (pLen == 0)
+		{
+			next = null;
+			return;
+		}
+		next = new int[pLen];
+		next[0] = -1;
+		int k = -1;
+		int j = 0;
+		while (j < pLen - 1)
+		{
+			// p[k]表示前缀，p[j]表示后缀    
+			if (k == -1 || pattern[j] == pattern[k])
+			{
+				++j;
+				++k;
+				// 较之前next数组求法，改动在下面4行  
+				if (pattern[j] != pattern[k])
+				{
+					// 之前只有这一行 
+					next[j] = k;
+				}
+				else
+				{
+					// 因为不能出现p[j] = p[ next[j ]]，所以当出现时需要继续递归，k = next[k] = next[next[k]]  
+					next[j] = next[k];
+				}
+			}
+			else
+			{
+				k = next[k];
+			}
+		}
+	}
+	public static void recoverStringColor(List<string> lineList, List<List<string>> colorLineList)
+	{
+		if (lineList.Count != colorLineList.Count)
+		{
+			return;
+		}
+		using var a = new ListScope<KeyValuePair<string, string>>(out var tempList);
+		for (int i = 0; i < colorLineList.Count; ++i)
+		{
+			// 处理一行文字的颜色,找到每段相同颜色的连续字符,将其连同颜色放入一个列表中
+			int colorStart = -1;
+			string curColor = null;
+			List<string> colorLine = colorLineList[i];
+			string strLine = lineList[i];
+			int lineLength = colorLine.Count;
+			tempList.Clear();
+			for (int j = 0; j < lineLength; ++j)
+			{
+				if (colorStart == -1)
+				{
+					colorStart = j;
+					curColor = colorLine[j];
+				}
+				// 遇到不一样的颜色时截取前一段字符
+				else if (colorLine[j] != curColor)
+				{
+					tempList.Add(new(strLine.range(colorStart, j), curColor));
+					colorStart = j;
+					curColor = colorLine[j];
+				}
+			}
+			if (colorStart >= 0)
+			{
+				tempList.Add(new(strLine.removeStartCount(colorStart), curColor));
+			}
+			// 再将各个分段的字符串使用颜色拼接起来
+			using var b = new MyStringBuilderScope(out var builder);
+			foreach (var item in tempList)
+			{
+				if (item.Value == null)
+				{
+					builder.add(item.Key);
+				}
+				else
+				{
+					builder.colorString(item.Value, item.Key);
+				}
+			}
+			lineList[i] = builder.ToString();
+		}
+	}
+	// 将文本拆分为多行来显示,originString应该是不带富文本标签的字符串,否则会影响字符长度的计算
+	// 默认每一行至少可以容纳30个字符,所以都是从30开始截取字符串,为了提高效率
+	public static void generateMultiLine(myUGUIText textWindow, string originString, List<string> lineList, int minStringLength = 30)
+	{
+		generateMultiLine(textWindow.getTextComponent(), (int)textWindow.getSize().x, originString, lineList, minStringLength);
+	}
+	public static void generateMultiLine(myUGUITextImage textWindow, string originString, List<string> lineList, int minStringLength = 30)
+	{
+		generateMultiLine(textWindow.getTextImage(), (int)textWindow.getSize().x, originString, lineList, minStringLength);
+	}
+	private static void generateMultiLine(UnityEngine.UI.Text textComponent, int maxContentDisplayWidth, string originString, List<string> lineList, int minStringLength)
+	{
+		if (originString.Length < minStringLength)
+		{
+			lineList.Add(originString);
+			return;
+		}
+		int charIndex = minStringLength;
+		int startIndex = 0;
+		while (true)
+		{
+			if (startIndex + charIndex >= originString.Length)
+			{
+				lineList.Add(originString.removeStartCount(startIndex));
+				break;
+			}
+			if (getContentLength(textComponent, originString.substr(startIndex, charIndex)) >= maxContentDisplayWidth)
+			{
+				// 超出以后需要减少一个字符,避免超出显示范围
+				--charIndex;
+				lineList.Add(originString.substr(startIndex, charIndex));
+				startIndex += charIndex;
+				charIndex = minStringLength;
+			}
+			else
+			{
+				++charIndex;
+			}
+		}
+	}
+	// 将文本拆分为多行来显示,originString应该是不带富文本标签的字符串,否则会影响字符长度的计算
+	// 默认每一行至少可以容纳30个字符,所以都是从30开始截取字符串,为了提高效率
+	public static void generateMultiLine(myUGUITextTMP textWindow, string originString, List<string> lineList, int minStringLength = 30)
+	{
+		if (originString.Length < minStringLength)
+		{
+			lineList.Add(originString);
+			return;
+		}
+		int maxContentDisplayWidth = (int)textWindow.getSize().x;
+		int charIndex = minStringLength;
+		int startIndex = 0;
+		while (true)
+		{
+			if (startIndex + charIndex >= originString.Length)
+			{
+				lineList.Add(originString.removeStartCount(startIndex));
+				break;
+			}
+			if (getContentLength(textWindow.getTextComponent(), originString.substr(startIndex, charIndex)) >= maxContentDisplayWidth)
+			{
+				// 超出以后需要减少一个字符,避免超出显示范围
+				--charIndex;
+				lineList.Add(originString.substr(startIndex, charIndex));
+				startIndex += charIndex;
+				charIndex = minStringLength;
+			}
+			else
+			{
+				++charIndex;
+			}
+		}
+	}
+	// 将富文本还原为原始的字符串,暂时只考虑颜色,charColorList的输出长度与返回字符串的长度一致,其中每个元素表示相同下标的字符的颜色
+	public static string getStringNoRichText(string originContent, List<string> charColorList)
+	{
+		charColorList.addCount(originContent.Length);
+		// 暂时只考虑富文本的颜色
+		string colorPrefix = "<color=#";
+		string colorSuffix = "</color>";
+		// 从后往前移除富文本标签
+		while (true)
+		{
+			int colorStart = originContent.IndexOf(colorPrefix);
+			if (colorStart < 0)
+			{
+				break;
+			}
+			int prefixEndIndex = originContent.IndexOf('>', colorStart);
+			if (prefixEndIndex < 0)
+			{
+				break;
+			}
+			int suffixIndex = originContent.IndexOf(colorSuffix, prefixEndIndex);
+			if (suffixIndex < 0)
+			{
+				break;
+			}
+			string color = originContent.range(colorStart + colorPrefix.Length, prefixEndIndex);
+			int colorCharCount = suffixIndex - prefixEndIndex - 1;
+			for (int i = 0; i < colorCharCount; ++i)
+			{
+				charColorList[colorStart + i] = color;
+			}
+			originContent = originContent.Remove(suffixIndex, colorSuffix.Length);
+			originContent = originContent.Remove(colorStart, prefixEndIndex - colorStart + 1);
+		}
+		charColorList.RemoveRange(originContent.Length, charColorList.Count - originContent.Length);
+		return originContent;
+	}
+	public static MyStringBuilder mBuilder = new();
+	// 字符串拼接,当拼接小于等于4个字符串时,直接使用+号最快,GC与StringBuilder一致
+	public static string strcat(string str0, string str1, string str2, string str3, string str4)
+	{
+		if (isMainThread())
+		{
+			mBuilder.clear();
+			return mBuilder.add(str0, str1, str2, str3, str4).ToString();
+		}
+		else
+		{
+			using var a = new ClassThreadScope<MyStringBuilder>(out var builder);
+			return builder.add(str0, str1, str2, str3, str4).ToString();
+		}
+	}
+	public static string strcat(string str0, string str1, string str2, string str3, string str4, string str5)
+	{
+		if (isMainThread())
+		{
+			mBuilder.clear();
+			return mBuilder.add(str0, str1, str2, str3, str4, str5).ToString();
+		}
+		else
+		{
+			using var a = new ClassThreadScope<MyStringBuilder>(out var builder);
+			return builder.add(str0, str1, str2, str3, str4, str5).ToString();
+		}
+	}
+	public static string strcat(string str0, string str1, string str2, string str3, string str4, string str5, string str6)
+	{
+		if (isMainThread())
+		{
+			mBuilder.clear();
+			return mBuilder.add(str0, str1, str2, str3, str4, str5, str6).ToString();
+		}
+		else
+		{
+			using var a = new ClassThreadScope<MyStringBuilder>(out var builder);
+			return builder.add(str0, str1, str2, str3, str4, str5, str6).ToString();
+		}
+	}
+	public static string strcat(string str0, string str1, string str2, string str3, string str4, string str5, string str6, string str7)
+	{
+		if (isMainThread())
+		{
+			mBuilder.clear();
+			return mBuilder.add(str0, str1, str2, str3, str4, str5, str6, str7).ToString();
+		}
+		else
+		{
+			using var a = new ClassThreadScope<MyStringBuilder>(out var builder);
+			return builder.add(str0, str1, str2, str3, str4, str5, str6, str7).ToString();
+		}
+	}
+	public static string strcat(string str0, string str1, string str2, string str3, string str4, string str5, string str6, string str7, string str8)
+	{
+		if (isMainThread())
+		{
+			mBuilder.clear();
+			return mBuilder.add(str0, str1, str2, str3, str4, str5, str6, str7, str8).ToString();
+		}
+		else
+		{
+			using var a = new ClassThreadScope<MyStringBuilder>(out var builder);
+			return builder.add(str0, str1, str2, str3, str4, str5, str6, str7, str8).ToString();
+		}
+	}
+	public static string strcat(string str0, string str1, string str2, string str3, string str4, string str5, string str6, string str7, string str8, string str9)
+	{
+		if (isMainThread())
+		{
+			mBuilder.clear();
+			return mBuilder.add(str0, str1, str2, str3, str4, str5, str6, str7, str8, str9).ToString();
+		}
+		else
+		{
+			using var a = new ClassThreadScope<MyStringBuilder>(out var builder);
+			return builder.add(str0, str1, str2, str3, str4, str5, str6, str7, str8, str9).ToString();
+		}
+	}
+	public static string strcat(string str0, string str1, string str2, string str3, string str4, string str5, string str6, string str7, string str8, string str9, string str10)
+	{
+		if (isMainThread())
+		{
+			mBuilder.clear();
+			return mBuilder.add(str0, str1, str2, str3, str4, str5, str6, str7, str8, str9, str10).ToString();
+		}
+		else
+		{
+			using var a = new ClassThreadScope<MyStringBuilder>(out var builder);
+			return builder.add(str0, str1, str2, str3, str4, str5, str6, str7, str8, str9, str10).ToString();
+		}
+	}
+	//------------------------------------------------------------------------------------------------------------------------------
+	protected static void initInvalidChars()
+	{
+		mInvalidParamChars = new()
+		{
+			{ "(", "%28" },
+			{ ")", "%29" },
+			{ "<", "%3C" },
+			{ ">", "%3E" },
+			{ "@", "%40" },
+			{ ",", "%2C" },
+			{ ";", "%3B" },
+			{ ":", "%3A" },
+			{ "\\", "%5C" },
+			{ "\"", "%22" },
+			{ "\'", "%27" },
+			{ "/", "%2F" },
+			{ "[", "%5B" },
+			{ "]", "%5D" },
+			{ "?", "%3F" },
+			{ "=", "%3D" },
+			{ "{", "%7B" },
+			{ "}", "%7D" },
+			{ " ", "%20" },
+			{ "\t", "%09" },
+			{ "\r", "%0D" },
+			{ "\n", "%0A" }
+		};
+	}
+}

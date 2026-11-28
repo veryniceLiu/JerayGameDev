@@ -1,0 +1,297 @@
+﻿using System.Collections.Generic;
+using System;
+using static UnityUtility;
+using static FrameBaseHotFix;
+using static FrameBaseUtility;
+
+// 命令系统,用于处理所有命令相关逻辑
+public class CommandSystem : FrameSystem
+{
+	protected List<Command> mCommandBufferProcess = new();	// 用于处理的命令列表
+	protected List<Command> mCommandBufferInput = new();	// 用于放入命令的命令列表,收集一帧中各个线程的命令
+	protected List<Command> mExecuteList = new();			// 即将在这一帧执行的命令
+	protected ThreadLock mBufferLock = new();				// mCommandBufferInput的线程锁
+	public override void destroy()
+	{
+		mCommandBufferInput.Clear();
+		mCommandBufferProcess.Clear();
+		mBufferLock.destroy();
+		base.destroy();
+	}
+	public override void update(float elapsedTime)
+	{
+		base.update(elapsedTime);
+		// 同步命令输入列表到命令处理列表中
+		syncCommandBuffer();
+		// 执行之前需要先清空列表
+		mExecuteList.Clear();
+		// 开始处理命令处理列表
+		int count = mCommandBufferProcess.Count;
+		for (int i = 0; i < count; ++i)
+		{
+			Command cmd = mCommandBufferProcess[i];
+			cmd.setDelayTime(cmd.getDelayTime() - (!cmd.isIgnoreTimeScale() ? elapsedTime : mGameFrameworkHotFix.getUnscaledTime()));
+			if (cmd.getDelayTime() <= 0.0f)
+			{
+				// 命令的延迟执行时间到了,则执行命令
+				mExecuteList.Add(cmd);
+				mCommandBufferProcess.RemoveAt(i--);
+				--count;
+			}
+		}
+		foreach (Command cmd in mExecuteList)
+		{
+			cmd.setDelayCommand(false);
+			CommandReceiver receiver = cmd.getReceiver();
+			if (receiver != null)
+			{
+				receiver.removeReceiveDelayCmd();
+				pushCommand(cmd, receiver);
+			}
+		}
+		// 执行完后清空列表
+		mExecuteList.Clear();
+	}
+	public void interruptCommand(List<long> assignIDList, bool showError = true)
+	{
+		assignIDList.For(id => interruptCommand(id, showError));
+	}
+	// 中断命令
+	public bool interruptCommand(long assignID, bool showError = true)
+	{
+		// 如果命令系统已经销毁了,则不能再中断命令
+		if (mHasDestroy)
+		{
+			return true;
+		}
+		if (!isMainThread())
+		{
+			logError("只能在主线程中中断命令");
+		}
+		if (assignID < 0)
+		{
+			if (showError)
+			{
+				logError("assignID invalid! : " + assignID);
+			}
+			return false;
+		}
+
+		syncCommandBuffer();
+		int count = mCommandBufferProcess.Count;
+		for (int i = 0; i < count; ++i)
+		{
+			Command cmd = mCommandBufferProcess[i];
+			if (cmd.getAssignID() == assignID)
+			{
+				using var a = new MyStringBuilderScope(out var builder);
+				cmd.onInterrupted();
+				builder.add("CMD : interrupt command ", assignID.LToS(), " : ");
+				cmd.debugInfo(builder);
+				builder.add(", receiver : ", cmd.getReceiver().getName());
+				log(builder.ToString(), LOG_LEVEL.HIGH);
+				mCommandBufferProcess.RemoveAt(i);
+				// 销毁回收命令
+				destroyCmd(cmd);
+				return true;
+			}
+		}
+
+		// 在即将执行的列表中查找,不能删除列表元素，只能将接收者设置为空来阻止命令执行,如果正在执行该命令,则没有效果
+		// 确保一定不会出现在命令执行过程中中断了当前正在执行的命令,以及已经执行过的命令
+		bool success = mExecuteList.find(cmd => cmd.getAssignID() == assignID && cmd.getReceiver() != null && cmd.isDelayCommand(), out Command cmd0);
+		if (success)
+		{
+			cmd0.getReceiver().removeReceiveDelayCmd();
+			cmd0.setReceiver(null);
+		}
+		else if (showError)
+		{
+			logError("not find cmd with assignID! " + assignID);
+		}
+		return success;
+	}
+	// 在当前线程中执行命令
+	public void pushCommand(Command cmd, CommandReceiver cmdReceiver)
+	{
+		// 如果命令系统已经销毁了,则不能再发送命令
+		if (mHasDestroy || cmd == null || cmdReceiver == null)
+		{
+			return;
+		}
+		if (cmd.isDestroy())
+		{
+			logError("cmd is invalid! make sure create cmd use CommandSystem.newCmd! pushCommand cmd type : "
+				+ cmd.GetType() + "cmd id : " + cmd.getAssignID());
+			return;
+		}
+		if (cmd.isDelayCommand())
+		{
+			using var a = new MyStringBuilderScope(out var builder);
+			builder.add("cmd is a delay cmd! can not use pushCommand!", cmd.getAssignID().LToS(), ", ");
+			cmd.debugInfo(builder);
+			logError(builder.ToString());
+			return;
+		}
+
+		cmd.setReceiver(cmdReceiver);
+		if (isDevOrEditor())
+		{
+			if (cmd.getCmdLogLevel() >= getLogLevel())
+			{
+				if (isMainThread())
+				{
+					using var a = new MyStringBuilderScope(out var builder);
+					builder.add(cmd.GetType().ToString(), " : ", cmd.getAssignID().LToS(), ", ");
+					cmd.debugInfo(builder);
+					builder.add(", receiver : ", cmdReceiver.getName());
+					log(builder.ToString(), cmd.getCmdLogLevel());
+				}
+				else
+				{
+					using var a = new ClassThreadScope<MyStringBuilder>(out var builder);
+					builder.add(cmd.GetType().ToString(), " : ", cmd.getAssignID().LToS(), ", ");
+					cmd.debugInfo(builder);
+					builder.add(", receiver : ", cmdReceiver.getName());
+					log(builder.ToString(), cmd.getCmdLogLevel());
+				}
+			}
+		}
+		cmd.invokeStartCallBack();
+		cmd.setState(EXECUTE_STATE.EXECUTING);
+		try
+		{
+			using var a = new ProfilerScope(cmd.GetType().ToString());
+			cmd.execute();
+		}
+		catch (Exception e)
+		{
+			logException(e);
+		}
+		cmd.setState(EXECUTE_STATE.EXECUTED);
+		cmd.invokeEndCallBack();
+		// 销毁回收命令
+		destroyCmd(cmd);
+	}
+	// 延迟执行命令,会延迟到主线程执行
+	public void pushDelayCommand(Command cmd, CommandReceiver cmdReceiver, float delayExecute, DelayCmdWatcher watcher)
+	{
+		// 如果命令系统已经销毁了,则不能再发送命令
+		if (mHasDestroy || cmd == null || cmdReceiver == null)
+		{
+			return;
+		}
+		if (watcher != null && watcher.isDestroy())
+		{
+			return;
+		}
+		cmdReceiver.addReceiveDelayCmd();
+		if (cmd.isDestroy())
+		{
+			logError("cmd is invalid! make sure create cmd use CommandSystem.newCmd! pushDelayCommand cmd type : "
+				+ cmd.GetType() + "cmd id : " + cmd.getAssignID());
+			return;
+		}
+		if (!cmd.isDelayCommand())
+		{
+			using var a = new MyStringBuilderScope(out var builder);
+			builder.add("cmd is not a delay command, Command : ", cmd.getAssignID().LToS(), ", ");
+			cmd.debugInfo(builder);
+			logError(builder.ToString());
+			return;
+		}
+		delayExecute = delayExecute.clampMin();
+		if (isDevOrEditor())
+		{
+			if (cmd.getCmdLogLevel() >= getLogLevel())
+			{
+				if (isMainThread())
+				{
+					using var b = new MyStringBuilderScope(out var builder);
+					builder.add("CMD : delay cmd : ", cmd.getAssignID().LToS(), ", ", delayExecute.FToS(), ", info : ");
+					cmd.debugInfo(builder);
+					builder.add(", receiver : ", cmdReceiver.getName());
+					log(builder.ToString(), cmd.getCmdLogLevel());
+				}
+				else
+				{
+					using var c = new ClassThreadScope<MyStringBuilder>(out var builder);
+					builder.add("CMD : delay cmd : ", cmd.getAssignID().LToS(), ", ", delayExecute.FToS(), ", info : ");
+					cmd.debugInfo(builder);
+					builder.add(", receiver : ", cmdReceiver.getName());
+					log(builder.ToString(), cmd.getCmdLogLevel());
+				}
+			}
+		}
+		cmd.setDelayTime(delayExecute);
+		cmd.setReceiver(cmdReceiver);
+		if (isMainThread())
+		{
+			mCommandBufferProcess.Add(cmd);
+		}
+		else
+		{
+			using (new ThreadLockScope(mBufferLock))
+			{
+				mCommandBufferInput.Add(cmd);
+			}
+		}
+		watcher?.addDelayCmd(cmd);
+	}
+	public void notifyReceiverDestroied(CommandReceiver receiver)
+	{
+		if (mHasDestroy)
+		{
+			return;
+		}
+		// 先同步命令列表
+		syncCommandBuffer();
+		int processCount = mCommandBufferProcess.Count;
+		for (int i = 0; i < processCount; ++i)
+		{
+			Command cmd = mCommandBufferProcess[i];
+			if (cmd.getReceiver() == receiver)
+			{
+				destroyCmd(cmd);
+				mCommandBufferProcess.RemoveAt(i--);
+				--processCount;
+			}
+		}
+		// 执行列表中
+		foreach (Command cmd in mExecuteList)
+		{
+			// 已执行或正在执行的命令不作判断,该列表无法删除元素,只能将接收者设置为null
+			if (cmd.getReceiver() == receiver && cmd.getState() == EXECUTE_STATE.NOT_EXECUTE)
+			{
+				cmd.setReceiver(null);
+			}
+		}
+	}
+	//------------------------------------------------------------------------------------------------------------------------------
+	protected void syncCommandBuffer()
+	{
+		if (mCommandBufferInput.Count == 0)
+		{
+			return;
+		}
+		using (new ThreadLockScope(mBufferLock))
+		{
+			mCommandBufferInput.moveTo(mCommandBufferProcess);
+		}
+	}
+	protected void destroyCmd(Command cmd)
+	{
+		if (cmd == null)
+		{
+			return;
+		}
+		if (cmd.isThreadCommand())
+		{
+			mClassPoolThread?.destroyClass(ref cmd);
+		}
+		else
+		{
+			mClassPool?.destroyClass(ref cmd);
+		}
+	}
+}

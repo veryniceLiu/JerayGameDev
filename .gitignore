@@ -1,0 +1,32 @@
+# Unity generated
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Gg]ame[Oo]utput/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# IDE
+/.vs/
+/.idea/
+*.csproj
+*.sln
+*.user
+*.userprefs
+
+# Unity / OS generated
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+sysinfo.txt
+*.stackdump
+.DS_Store
+Thumbs.db

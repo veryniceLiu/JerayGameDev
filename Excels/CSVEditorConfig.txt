@@ -1,0 +1,4 @@
+// csv表格文件所在目录
+CSVPath=E:\UnityDev\UnityGameDev\Excels
+// 转换表格的脚本文件的路径
+CSVToBinaryExePath=E:\UnityDev\UnityGameDev\Excels/.转换表格文件.bat
