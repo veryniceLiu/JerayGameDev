@@ -9,6 +9,8 @@ public class ExcelRegister
 	{
 		registeTable(out mExcelAchivement, typeof(EDAchivement), "Achivement");
 		registeTable(out mExcelGlobal, typeof(EDGlobal), "Global");
+		registeTable(out mExcelItem, typeof(EDItem), "Item");
+		registeTable(out mExcelItemTest, typeof(EDItemTest), "ItemTest");
 		registeTable(out mExcelTest, typeof(EDTest), "Test");
 
 		// 进入热更以后,所有资源都处于可用状态

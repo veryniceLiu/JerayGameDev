@@ -14,6 +14,8 @@ public class GBR
     // auto generate Excel start
 	public static ExcelAchivement mExcelAchivement;
 	public static ExcelGlobal mExcelGlobal;
+	public static ExcelItem mExcelItem;
+	public static ExcelItemTest mExcelItemTest;
 	public static ExcelTest mExcelTest;
     // auto generate Excel end
 

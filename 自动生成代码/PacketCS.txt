@@ -1,0 +1,37 @@
+﻿// 消息名后面的标签说明
+// [NoLog]:不打印调试信息
+
+// 请求服务器检查网络消息版本号是否正确,此消息应该排第一个
+CSCheckPacketVersion
+{
+	string mPacketVersion;
+}
+
+// 客户端回复主动发送延迟检测消息,需要排在前面
+CSServerCheckPing[NoLog]
+{
+	int mIndex;
+}
+
+// 通知服务器攻击
+CSAttack[NoLog]
+{
+	Vector<llong> mTargetGUID;
+	int mSkillID;
+	llong mTimeStamp;
+}
+
+// 登录角色
+CSLogin[NoLog]
+{
+	string mAccount;
+	string mPassword;
+}
+
+// 测试消息:覆盖字符串、整数与数组,用于验证生成器与位序列化
+CSTestMsg[NoLog]
+{
+	string mText;
+	int mNumber;
+	Vector<llong> mIDList;
+}
