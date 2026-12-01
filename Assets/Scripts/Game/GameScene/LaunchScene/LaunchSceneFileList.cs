@@ -2,6 +2,7 @@ using static FrameBaseDefine;
 using static StringUtility;
 using static FrameBase;
 using static FrameBaseUtility;
+using static FileUtility;
 
 public class LaunchSceneFileList : SceneProcedure
 {
@@ -12,10 +13,12 @@ public class LaunchSceneFileList : SceneProcedure
 		base.init();
 		mAssetVersionSystem.setRemoteDynamicDownloadList(null);
 		//mUIDownload.setDownloadInfo("正在获取资源信息...");
-		// 这里需要自己构造一个远端路径和url
-		logBase("[BOOT] LaunchSceneFileList.init ObsSystem.getFileMD5 begin");
-		ObsSystem.getFileMD5(/*OBS_URL*/"", /*getRemoteFolder(mAssetVersionSystem.getRemoteVersion()) +*/ FILE_LIST, (string md5)=>
+		// 普通HTTP静态资源服没有OBS列举接口,直接下载FileList并计算MD5
+		string fileListURL = LaunchSceneConfig.getVersionResourceURL(mAssetVersionSystem.getRemoteVersion()) + FILE_LIST;
+		logBase("[BOOT] LaunchSceneFileList.request FileList MD5 begin:" + fileListURL);
+		ResourceUtility.loadAssetsFromUrl(fileListURL, (byte[] fileListBytes) =>
 		{
+			string md5 = fileListBytes == null || fileListBytes.Length == 0 ? null : generateFileMD5(fileListBytes);
 			logBase("[BOOT] LaunchSceneFileList.getFileMD5 callback, md5:" + md5);
 			mRemoteListMD5 = md5;
 			logBase("[BOOT] LaunchSceneFileList.startCheckFileList begin");
@@ -60,8 +63,8 @@ public class LaunchSceneFileList : SceneProcedure
 	protected void checkNeedRequestRemoteFileList(StringCallback callback)
 	{
 		logBase("[BOOT] LaunchSceneFileList.checkNeedRequestRemoteFileList begin");
-		// 这里需要自己构造一个远端路径
-		string fileListPath = /*OBS_URL + getRemoteFolder(mAssetVersionSystem.getRemoteVersion()) +*/ FILE_LIST;
+		string fileListPath = LaunchSceneConfig.getVersionResourceURL(mAssetVersionSystem.getRemoteVersion()) + FILE_LIST;
+		logBase("[BOOT] LaunchSceneFileList.checkNeedRequestRemoteFileList request:" + fileListPath);
 		ResourceUtility.loadAssetsFromUrl(fileListPath, (byte[] content) => {
 			logBase("[BOOT] LaunchSceneFileList.checkNeedRequestRemoteFileList callback, contentLength:" + (content == null ? 0 : content.Length));
 			callback?.Invoke(bytesToString(content));

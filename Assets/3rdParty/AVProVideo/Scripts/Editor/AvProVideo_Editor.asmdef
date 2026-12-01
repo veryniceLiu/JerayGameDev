@@ -1,0 +1,18 @@
+{
+    "name": "AvProVideo_Editor",
+    "rootNamespace": "",
+    "references": [
+        "GUID:c6b886fb0f653c4478204c4fade375fd"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

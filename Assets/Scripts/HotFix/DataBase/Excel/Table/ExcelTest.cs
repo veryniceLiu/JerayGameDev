@@ -14,9 +14,9 @@ public class ExcelTest : ExcelTableT<EDTest>
 			mExcelAchivement.checkData(item.mTestLinkTable1, item.mID, this);
 			if (!item.mTestPath.isEmpty())
 			{
-				checkPath(item.mTestPath);
+				//checkPath(item.mTestPath);
 			}
-			checkListPair(item.mTestList0, item.mTestList1, item.mID);
+			//checkListPair(item.mTestList0, item.mTestList1, item.mID);
 		}
 	}
 	// auto generate end

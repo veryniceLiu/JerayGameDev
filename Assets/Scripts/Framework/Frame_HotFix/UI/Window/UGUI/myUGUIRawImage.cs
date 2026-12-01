@@ -137,10 +137,16 @@ public class myUGUIRawImage : myUGUIObject, IShaderWindow
 			return;
 		}
 		mResourceManager.unload(ref mCurTexture);
+		if (tex == null)
+		{
+			mRawImage.texture = null;
+			mTextureNameDirty = true;
+			return;
+		}
 		mCurTexture = tex;
 		mRawImage.texture = mCurTexture.get();
 		mTextureNameDirty = true;
-		if (useTextureSize && tex != null)
+		if (useTextureSize)
 		{
 			setSize(getTextureSize());
 		}

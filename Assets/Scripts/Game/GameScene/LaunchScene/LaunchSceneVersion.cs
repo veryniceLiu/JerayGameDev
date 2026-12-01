@@ -37,7 +37,9 @@ public class LaunchSceneVersion : SceneProcedure
 	}
 	protected void doGetRemoteVersion()
 	{
-		ResourceUtility.loadAssetsFromUrl(/*OBS_URL + getRemoteFolder("") +*/ VERSION, (byte[] versionBytes) =>
+		string versionURL = LaunchSceneConfig.getVersionURL();
+		logBase("[BOOT] LaunchSceneVersion request version:" + versionURL);
+		ResourceUtility.loadAssetsFromUrl(versionURL, (byte[] versionBytes) =>
 		{
 			logBase("[BOOT] LaunchSceneVersion remote version callback");
 			string version = bytesToString(versionBytes);
@@ -72,8 +74,10 @@ public class LaunchSceneVersion : SceneProcedure
 			logBase("StreamingVersion:" + mAssetVersionSystem.getStreamingAssetsVersion() +
 					", PersistVersion:" + mAssetVersionSystem.getPersistentDataVersion() +
 					", RemoteVersion:" + mAssetVersionSystem.getRemoteVersion());
-			// 需要设置自己的远端下载路径
-			//mResourceManager.setDownloadURL(OBS_URL + getRemoteFolder(mAssetVersionSystem.getRemoteVersion()));
+			// 设置具体版本的资源下载地址,后续FileList、DLL、AssetBundle都从这个地址下载
+			string downloadURL = LaunchSceneConfig.getVersionResourceURL(mAssetVersionSystem.getRemoteVersion());
+			mResourceManager.setDownloadURL(downloadURL);
+			logBase("[BOOT] LaunchSceneVersion download URL:" + downloadURL);
 			logBase("[BOOT] LaunchSceneVersion goto LaunchSceneFileList");
 			mGameSceneManager.getCurScene().changeProcedure<LaunchSceneFileList>();
 		}
