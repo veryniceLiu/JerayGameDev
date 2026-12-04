@@ -275,8 +275,8 @@ MonoBehaviour:
     mDefaultFrameRate: 30
     mEnablePoolStackTrace: 0
     mEnableScriptDebug: 0
-    mLoadSource: 0
-    mWindowMode: 2
+    mLoadSource: 1
+    mWindowMode: 0
 --- !u!4 &245234477
 Transform:
   m_ObjectHideFlags: 0

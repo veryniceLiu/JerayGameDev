@@ -16,7 +16,9 @@ MonoBehaviour:
   GameNameCN: MyFramework
   UISizeStandalone: {x: 1920, y: 1080}
   UISizeMobile: {x: 1920, y: 1080}
-  DynamicDownloadList: []
+  DynamicDownloadList:
+  - ui/
+  - atlas/
   HotFixList:
   - Frame_HotFix
   - HotFix
