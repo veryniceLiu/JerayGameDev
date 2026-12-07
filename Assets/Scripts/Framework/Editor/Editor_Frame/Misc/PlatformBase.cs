@@ -443,7 +443,7 @@ public abstract class PlatformBase
 		}
 		return folder + version;
 	}
-	public bool uploadResources(bool autoUploadVersion, string uploadLocalPath = null, int rertyCount = 5)
+	public bool uploadResources(bool autoUploadVersion, string uploadLocalPath = null, int rertyCount = 5, bool checkDll = true)
 	{
 		if (mObjectStorageSystem == null)
 		{
@@ -500,8 +500,8 @@ public abstract class PlatformBase
 		}
 		Dictionary<string, GameFileInfo> localFileInfoList = new();
 		parseFileList(generatedContent, localFileInfoList);
-		// 检查本地必需的dll.bytes文件是否正确
-		if (!checkAllDllExist())
+		// 检查本地必需的dll.bytes文件是否正确(仅资源上传调试时可跳过)
+		if (checkDll && !checkAllDllExist())
 		{
 			logError("有必需的dll.bytes文件不存在,请检查并重试");
 			clearProgress();
@@ -550,11 +550,11 @@ public abstract class PlatformBase
 				if (rertyCount > 0)
 				{
 					log("上传完成后有失败,正在自动重试");
-					success = uploadResources(autoUploadVersion, uploadLocalPath, rertyCount - 1);
+					success = uploadResources(autoUploadVersion, uploadLocalPath, rertyCount - 1, checkDll);
 				}
 				else if (!Application.isBatchMode && messageYesNo("上传失败数量:" + failedCount + ", 是否重试?"))
 				{
-					success = uploadResources(autoUploadVersion, uploadLocalPath, rertyCount - 1);
+					success = uploadResources(autoUploadVersion, uploadLocalPath, rertyCount - 1, checkDll);
 				}
 				return;
 			}

@@ -194,7 +194,7 @@ public class UGUIGeneratorInspector : GameInspector
 		List<string> memberDefineList = new();
 		memberDefineList.add("// generate from:" + prefabName);
 		memberDefineList.add("// " + generator.mComment);
-		memberDefineList.add("[ObfuzIgnore(ObfuzScope.TypeName)]");
+		//memberDefineList.add("[ObfuzIgnore(ObfuzScope.TypeName)]");
 		memberDefineList.add("public class " + className + " : " + generator.mParentType);
 		memberDefineList.add("{");
 		foreach (MemberData data in generator.mMemberList)
@@ -302,7 +302,7 @@ public class UGUIGeneratorInspector : GameInspector
 		{
 			fileFullPath = F_SCRIPTS_HOTFIX_UI_PATH + className + ".cs";
 			string fileContent = "";
-			line(ref fileContent, "using Obfuz;");
+			//line(ref fileContent, "using Obfuz;");
 			line(ref fileContent, "");
 			line(ref fileContent, "// auto generate member start");
 			line(ref fileContent, memberDefineList);

@@ -1,5 +1,7 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using UnityEngine;
 using static StringUtility;
 using static FileUtility;
 using static FrameBaseDefine;
@@ -20,6 +22,8 @@ public class GameDownload
 	protected int mDownloadGeneration;                              // 下载流程代数,玩家重试后让上一轮遗留回调失效
 	protected int mAutoRetryCount = 3;								// 单个文件允许的自动重试次数
 	protected int mRemainRetryCount = 3;							// 当前文件剩余自动重试次数,没有剩余次数时才会提示玩家是否重试
+	protected const float RETRY_BACKOFF_BASE = 0.5f;				// 退避基数(秒),第n次重试等待 base * 2^(n-1)
+	protected const float RETRY_BACKOFF_MAX = 4.0f;				// 退避上限(秒)
 	protected bool mAllFinish = true;								// 是否已经全部完成
 	protected bool mNeedWritePersistentFileList;					// 是否在完成时写入Persist的文件列表
 	public void cancel()
@@ -205,17 +209,26 @@ public class GameDownload
 			// 单个资源文件下载完毕
 			if (bytes == null)
 			{
-				logWarningBase("下载失败! " + fileName);
+				DOWNLOAD_ERROR failReason = ResourceUtility.getLastFailReason();
+				logWarningBase("下载失败! " + fileName + ", 原因:" + failReason + ", 剩余重试:" + mRemainRetryCount);
 				// 单个文件失败时只重试当前文件,不要重新进入startCheckVersion。
 				// 否则旧下载回调和新流程可能同时推进,并且任务列表/索引会互相污染。
 				if (mRemainRetryCount > 0)
 				{
 					--mRemainRetryCount;
-					downloadFile(index, generation);
+					// 退避后重试:连接耗尽通常是短时拥塞,立即重试只会再次撞上满槽位。
+					// 连接类失败的退避在此基础上再加一档,给服务端连接释放留出时间。
+					int retriedTimes = Mathf.Max(0, mAutoRetryCount - mRemainRetryCount - 1);
+					float backoff = Mathf.Min(RETRY_BACKOFF_BASE * (1 << retriedTimes), RETRY_BACKOFF_MAX);
+					if (failReason == DOWNLOAD_ERROR.CONNECT_TIMEOUT)
+					{
+						backoff *= 2.0f;
+					}
+					GameEntryBase.startCoroutine(retryDownloadCoroutine(index, generation, backoff));
 				}
 				else
 				{
-					mTipCallback?.Invoke(DOWNLOAD_ERROR.DOWNLOAD_FAILED);
+					mTipCallback?.Invoke(failReason == DOWNLOAD_ERROR.CONNECT_TIMEOUT ? DOWNLOAD_ERROR.CONNECT_TIMEOUT : DOWNLOAD_ERROR.DOWNLOAD_FAILED);
 				}
 				return;
 			}
@@ -298,6 +311,17 @@ public class GameDownload
 				downloadProgress(fileName, index, progress);
 			}
 		});
+	}
+	// 退避后重试单个文件:等待期间不会阻塞其它逻辑,generation变化(玩家取消/重新开始)则直接放弃
+	protected IEnumerator retryDownloadCoroutine(int index, int generation, float backoff)
+	{
+		yield return new WaitForSecondsRealtime(backoff);
+		if (generation != mDownloadGeneration)
+		{
+			logBase("[BOOT] 退避重试被取消,generation:" + generation + ", current:" + mDownloadGeneration);
+			yield break;
+		}
+		downloadFile(index, generation);
 	}
 	// 计算剩余下载时间
 	protected void downloadProgress(string fileName, int index, float progress)

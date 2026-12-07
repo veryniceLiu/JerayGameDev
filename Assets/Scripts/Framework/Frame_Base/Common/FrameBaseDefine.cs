@@ -4,6 +4,29 @@ using WeChatWASM;
 #endif
 using static FrameBaseUtility;
 
+// ============================================================================
+// 【平台相关的路径常量中心】—— 全工程路径/平台名的单一事实来源
+// ----------------------------------------------------------------------------
+// 命名约定（读懂本工程路径代码的关键）：
+//   - 无前缀（如 ASSETS、WEBGL）     ：纯文件夹名常量
+//   - P_ 开头（P_ASSETS_PATH）       ：Project 相对路径，一般相对 Assets 目录
+//   - F_ 开头（F_PERSISTENT_DATA_PATH）：Full，绝对路径
+//   - R_ 开头（R_UI_PATH）           ：Resources 目录下的相对路径
+//   - SA_ 开头（SA_VIDEO_PATH）      ：StreamingAssets 目录下的相对路径
+//
+// 【平台差异 / 三方依赖说明】
+//   - STREAMING_ASSETS：Android 真机上打包后目录名不同，故只在 Editor/iOS/其他
+//     平台定义该常量，Android 分支刻意不定义（避免误用）。
+//   - F_ASSET_BUNDLE_PATH：各平台 AB 包放在 StreamingAssets 的不同子目录，避免
+//     多平台打包资源互相覆盖。新增平台时需在这里补分支。
+//   - F_PERSISTENT_DATA_PATH：小游戏平台（字节 BYTE_DANCE / 微信 / OPPO / VIVO）
+//     不能用 Application.persistentDataPath，必须走各自 SDK 的用户数据目录：
+//       * 字节：调用 FrameBaseUtility.GetTTPersistantPath() → 需 TTSDK（BYTE_DANCE 宏）
+//       * 微信：WXBase.env.USER_DATA_PATH → 需 WeChatWASM（UNITY_WEIXINMINIGAME 宏）
+//       * OPPO/VIVO：调用 QuickGameFileSystem → 需 QGMiniGame（OPPO/VIVO 宏）
+//     结论：这些分支"切换平台宏 + 导入对应小游戏 SDK 包"后才可用；普通 App 平台
+//     无需任何额外包。
+// ============================================================================
 public class FrameBaseDefine
 {
 	public const string ASSETS = "Assets";

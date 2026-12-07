@@ -1,4 +1,18 @@
-﻿using System;
+﻿// ============================================================================
+// 【三方 SDK：OPPO / VIVO 快游戏文件系统适配层】
+// 依赖：OPPO_MINI_GAME 或 VIVO_MINI_GAME 宏 + QGMiniGame（快游戏 Unity SDK）包，
+//       且构建为 WebGL 快游戏。切换平台宏并导入 SDK 后 QG.* API 才可用。
+// ----------------------------------------------------------------------------
+// 【本类最难点：两套路径 + 两套 API】
+//   1) 持久目录（USER_DATA_PATH，可写）：走 QG.* 同步/异步文件 API；
+//   2) 包内资源（StreamingAssets，只读）：系统文件 API 访问不到，只能走底部
+//      QuickGamePackage* 这几个 [DllImport("__Internal")] JSLIB 函数（需 .jslib）。
+//      getNativePath() 会把工程绝对路径转成 SDK 要求的根相对路径，越界直接抛异常。
+//   3) OPPO 与 VIVO 的 SDK 签名不同（返回值/bool/错误字符串各异），每个方法内部
+//      都用 #if 分成两支——这是本文件代码量大的根因。
+//   4) readBytesAsync 用 30 秒超时 + yield 轮询，防止 SDK 回调不触发导致死等。
+// ============================================================================
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;

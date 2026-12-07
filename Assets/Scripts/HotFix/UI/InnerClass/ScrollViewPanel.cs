@@ -145,6 +145,8 @@ public class ScrollViewPanel : WindowObjectUGUI
 	public override void init()
 	{
 		base.init();
+		// auto generate init start
+		// auto generate init end
 		mSlider.setSliderCallback(() => { log("slider变化:" + mSlider.getValue().FToS()); });
 		mCheckBox.setCheckCallback((UGUICheckbox checkbox) => { log("checkbox变化:" + checkbox.isChecked()); });
 		mSimpleImageButton.registeCollider(() => { log("mSimpleImageButton被点击"); });

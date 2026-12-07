@@ -4,6 +4,28 @@ using static UnityUtility;
 using static FrameBaseHotFix;
 using static FrameBaseUtility;
 
+// ============================================================================
+// 【命令系统核心】—— 全工程命令的调度中心（命令模式 + 双缓冲 + 主线程归并）
+// ----------------------------------------------------------------------------
+// 【为什么要双缓冲】
+//   mCommandBufferInput ：收集"这一帧里各个线程"投递的命令（子线程也能投递）
+//   mCommandBufferProcess：主线程每帧 sync 一次，真正被处理的列表
+//   mBufferLock + ThreadLockScope：保护 Input 列表的线程安全，避免子线程写入时
+//   主线程正在 moveTo。这样设计保证"业务线程只管发命令，命令在主线程统一执行"，
+//   满足 Unity API 必须在主线程调用的限制。
+//
+// 【两条执行路径】
+//   pushCommand       ：立即在当前线程执行（本就是主线程时才安全）。
+//   pushDelayCommand  ：延迟执行，写入 Process 列表，每帧扣减 delayTime，
+//                       to 0 后再走 pushCommand 真正执行——延迟命令最终一定在主线程执行。
+//
+// 【中断命令的三个安全点】
+//   Process 列表：直接移除并回收；Execute 列表（本帧待执行）：无法删除元素，
+//   只能把 receiver 置 null 让命令失效；正在执行的命令：无法中断。这是刻意的
+//   取舍——绝不允许在命令执行过程中把它从列表移除，否则索引错乱。
+//
+// 【命令对象来源】必须由 CommandSystem.newCmd（对象池）创建，否则 isDestroy 校验失败。
+// ============================================================================
 // 命令系统,用于处理所有命令相关逻辑
 public class CommandSystem : FrameSystem
 {

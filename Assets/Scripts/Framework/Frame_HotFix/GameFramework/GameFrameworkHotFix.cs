@@ -1,4 +1,28 @@
-﻿using UnityEngine;
+﻿// ============================================================================
+// 【热更层总入口 / 框架组件总线】
+// ----------------------------------------------------------------------------
+// 由 GameEntryBase（AOT 层）通过 setFrameworkHotFix 挂入，实现 IFramework，
+// 接收 Unity 生命周期（update/fixedUpdate/lateUpdate/onApplicationQuit）并分发给
+// 所有 FrameSystem 管理器。它是"热更 DLL 加载后真正开始跑游戏"的起点。
+//
+// 【三方依赖 / 平台宏】
+//   - USE_OBFUZ：Obfuz 代码混淆。启用时 [ObfuzIgnore] 保护本类不被混淆重命名——
+//     因为类名/方法名会被反射和 AOT 层按名访问，混淆会断链。需要 Obfuz 包。
+//   - USE_URP && !UNITY_6000_5_OR_NEWER：URP 渲染管线，关闭运行时 Debug UI 面板，
+//     需要 URP 包。
+//   - Android 相关：preInitAsync 里初始化 AndroidPluginManager，需要 Android 平台工程。
+//
+// 【启动时序（init → preInitAsync → initAsync → resourceAvailable → callback）】
+//   preInitAsync：注册所有管理器、初始化 Android 插件、恢复跨域参数、设 Bugly 版本、
+//                 统一 init()/lateInit()、再逐个 preInitAsync。
+//   init：逐个 initAsync（异步），全部完成后 resourceAvailable()（资源可用），
+//         最后才回调业务层——保证业务层开跑时所有管理器已就绪。
+//   pendingCount+1 的"预留收尾计数"是防止同步回调在遍历未结束时就误判"全部完成"。
+//
+// 【组件注册清单】initFrameSystem() 是全工程管理器的注册表，也是理解系统全景的地图；
+//   第三/四/五个参数是 init/update/destroy 顺序，-1 表示按注册顺序。
+// ============================================================================
+using UnityEngine;
 using UnityEngine.Rendering;
 #if USE_OBFUZ
 using Obfuz;

@@ -80,9 +80,11 @@ public class GameFramework : IFramework
 			{
 				logBase("正式版");
 			}
+			logBase("[BOOT] GameFramework.init initSDK begin");
 			initSDK();
+			logBase("[BOOT] GameFramework.init initSDK done");
 		}
-		logBase("[BOOT] GameFramework.init end");
+		logBase("[BOOT] GameFramework.init end -> about to enter first scene");
 	}
 	public void update(float elapsedTime)
 	{

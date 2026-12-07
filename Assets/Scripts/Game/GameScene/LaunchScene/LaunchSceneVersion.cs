@@ -1,10 +1,16 @@
-﻿using static FrameBaseUtility;
+﻿using System.Collections;
+using UnityEngine;
+using static FrameBaseUtility;
 using static StringUtility;
 using static FrameBaseDefine;
 using static FrameBase;
+using static GameBase;
 
 public class LaunchSceneVersion : SceneProcedure
 {
+	// 远端版本请求的重试上限,应对偶发的连接重置(Curl error 56)/瞬时网络抖动
+	protected const int MAX_VERSION_RETRY = 5;
+	protected int mVersionRetryCount;
 	protected bool mRemoteDone;
 	protected bool mStreamingAndPersistDone;
 	public override void init()
@@ -19,11 +25,11 @@ public class LaunchSceneVersion : SceneProcedure
 			{
 				logBase("[BOOT] LaunchSceneVersion editor or no-hotfix branch, goto LaunchSceneDownload");
 				mAssetVersionSystem.setStreamingAssetsVersion(null);
-				mGameSceneManager.getCurScene().changeProcedure<LaunchSceneDownload>();
-				return;
+                mGameSceneManager.getCurScene().changeProcedure<LaunchSceneDownload>();
+                return;
 			}
 			// 正在检查版本号
-			//mUIDownload.setDownloadInfo("正在检查版本号...");
+			mUIDemo?.setDownloadInfo("正在检查版本号...");
 			logBase("[BOOT] LaunchSceneVersion doGetRemoteVersion begin");
 			doGetRemoteVersion();
 			logBase("[BOOT] LaunchSceneVersion loadStreamingAndPersistentVersion begin");
@@ -38,26 +44,29 @@ public class LaunchSceneVersion : SceneProcedure
 	protected void doGetRemoteVersion()
 	{
 		string versionURL = LaunchSceneConfig.getVersionURL();
-		logBase("[BOOT] LaunchSceneVersion request version:" + versionURL);
+		logBase("[BOOT] LaunchSceneVersion request version:" + versionURL + ", retry:" + mVersionRetryCount);
 		ResourceUtility.loadAssetsFromUrl(versionURL, (byte[] versionBytes) =>
 		{
 			logBase("[BOOT] LaunchSceneVersion remote version callback");
 			string version = bytesToString(versionBytes);
 			if (version.isEmpty())
 			{
-				logBase("[BOOT] LaunchSceneVersion remote version empty, wait/stop");
-				// 可选弹窗提示是否重试
-				//dialogYesNoResource("无法获取到远端服务器,是否重试?", (bool ok) =>
-				//{
-				//	if (ok)
-				//	{
-				//		doGetRemoteVersion();
-				//	}
-				//	else
-				//	{
-				//		stopApplication();
-				//	}
-				//});
+				// 远端版本为空:可能连接被重置/网络抖动/服务器暂不可达,做指数退避重试
+				logBase("[BOOT] LaunchSceneVersion remote version empty, retry:" + mVersionRetryCount + "/" + MAX_VERSION_RETRY);
+				if (mVersionRetryCount < MAX_VERSION_RETRY)
+				{
+					float backoff = Mathf.Min(0.5f * (1 << mVersionRetryCount), 8.0f);
+					mUIDemo?.setDownloadInfo("连接资源服务器失败,正在重试(" + (mVersionRetryCount + 1) + "/" + MAX_VERSION_RETRY + ")...");
+					GameEntryBase.startCoroutine(retryVersionCoroutine(backoff));
+				}
+				else
+				{
+					// 重试耗尽:保持提示,不再无限卡死等待
+					logErrorBase("[BOOT] LaunchSceneVersion 获取远端版本失败,已重试" + MAX_VERSION_RETRY + "次,请检查资源服");
+					mUIDemo?.setDownloadInfo("无法连接资源服务器,请检查网络后重新启动游戏");
+					// 可选弹窗提示是否退出
+					//dialogYesNoResource("无法连接到资源服务器,是否退出?", (bool ok) => { if (ok) { stopApplication(); } });
+				}
 				return;
 			}
 			logBase("[BOOT] LaunchSceneVersion remote version:" + version);
@@ -65,6 +74,13 @@ public class LaunchSceneVersion : SceneProcedure
 			mRemoteDone = true;
 			checkEnterNext();
 		});
+	}
+	// 退避后重新请求版本;期间不阻塞其它逻辑,用计数上限防止无限重试
+	protected IEnumerator retryVersionCoroutine(float backoff)
+	{
+		yield return new WaitForSecondsRealtime(backoff);
+		++mVersionRetryCount;
+		doGetRemoteVersion();
 	}
 	protected void checkEnterNext()
 	{

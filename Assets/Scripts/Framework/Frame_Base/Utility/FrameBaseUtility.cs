@@ -194,7 +194,10 @@ public class FrameBaseUtility
 #endif
 	}
 #if UNITY_WEBGL && !UNITY_EDITOR
-	//------------------------------------------------------------------------------------------------------------------------------
+	// 【三方桥接：WebGL JSLIB】
+	// 依赖：只在 WebGL 发布包（非编辑器）编译。需要在 Plugins/WebGL 下有实现
+	//       NativePlatform_IsMobile 的 .jslib 文件，让 JS 判断当前是否移动端浏览器。
+	//       切换平台到 WebGL + 放置 .jslib 即可，C# 侧无需导入包；缺 .jslib 会链接失败。
 	[System.Runtime.InteropServices.DllImport("__Internal")]
 	private static extern int NativePlatform_IsMobile();
 #endif
@@ -205,12 +208,12 @@ public class FrameBaseUtility
 	public static bool isEnableHotFix()
 	{
 #if ENABLE_HOTFIX
-		return true;
+        return true;
 #else
-		return false;
+        return false;
 #endif
-	}
-	public static bool isOfficialClient()
+    }
+    public static bool isOfficialClient()
 	{
 #if UNITY_EDITOR || TEST
 		return false;
@@ -237,12 +240,12 @@ public class FrameBaseUtility
 	public static bool isEditor()
 	{
 #if UNITY_EDITOR
-		return true;
+        return true;
 #else
-		return false;
+        return false;
 #endif
-	}
-	public static bool isWindows()
+    }
+    public static bool isWindows()
 	{
 #if UNITY_STANDALONE_WIN
 		return true;
@@ -338,6 +341,7 @@ public class FrameBaseUtility
 	[HideInCallstack]
 	public static void logErrorBase(string info)
 	{
+		info = formatBootLog(info);
 		if (mShowMessageBox)
 		{
 			// 在编辑器中显示对话框
@@ -358,12 +362,38 @@ public class FrameBaseUtility
 			UDebug.LogError(info);
 		}
 	}
+	// === 启动耗时打点(仅作用于以[BOOT]开头的日志) ===
+	// 每条[BOOT]日志自动附带 [+总毫秒,Δ距上一条间隔毫秒],用于在真机日志中定位启动卡点。
+	// 时间源使用 Time.realtimeSinceStartup:单调递增,不受 timeScale 与系统时钟调整影响。
+	private const string BOOT_LOG_TAG = "[BOOT]";
+	private static float mBootLastLogTime;
+	private static string formatBootLog(string info)
+	{
+		if (info == null || !info.StartsWith(BOOT_LOG_TAG))
+		{
+			return info;
+		}
+		// realtimeSinceStartup 从进程启动开始计时,因此 totalMS 包含引擎初始化耗时,
+		// 第一条 BOOT 日志的 totalMS 即为"进程启动 -> C# 入口"的时间,正好用于排查首次启动慢。
+		float now = Time.realtimeSinceStartup;
+		int totalMS = (int)(now * 1000.0f);
+		int deltaMS = (int)((now - mBootLastLogTime) * 1000.0f);
+		mBootLastLogTime = now;
+		return BOOT_LOG_TAG + "[+" + totalMS + "ms,Δ" + deltaMS + "ms]" + info.Substring(BOOT_LOG_TAG.Length);
+	}
 	[HideInCallstack]
 	public static void logBase(string info)
 	{
+		bool isBootLog = !string.IsNullOrEmpty(info) && info.StartsWith(BOOT_LOG_TAG);
+		info = formatBootLog(info);
 		if (isIOS() && !isEditor())
 		{
 			iOSDllImportFrameBase.iOSLog(info);
+		}
+		else if (isBootLog)
+		{
+			// [BOOT] 打点已自带函数名,无需调用栈;关闭抓取避免启动阶段大量同步写 logcat 拖慢启动
+			UDebug.LogFormat(LogType.Log, LogOption.NoStacktrace, null, "{0}", info);
 		}
 		else
 		{
@@ -373,9 +403,16 @@ public class FrameBaseUtility
 	[HideInCallstack]
 	public static void logWarningBase(string info)
 	{
+		bool isBootLog = !string.IsNullOrEmpty(info) && info.StartsWith(BOOT_LOG_TAG);
+		info = formatBootLog(info);
 		if (isIOS() && !isEditor())
 		{
 			iOSDllImportFrameBase.iOSLog(info);
+		}
+		else if (isBootLog)
+		{
+			// [BOOT] 打点已自带函数名,无需调用栈;关闭抓取避免启动阶段大量同步写 logcat 拖慢启动
+			UDebug.LogFormat(LogType.Warning, LogOption.NoStacktrace, null, "{0}", info);
 		}
 		else
 		{
@@ -802,6 +839,11 @@ public class FrameBaseUtility
 		return true;
 	}
 #if BYTE_DANCE
+	// 【三方 SDK：字节跳动小游戏 TTSDK】
+	// 依赖：BYTE_DANCE 宏 + TTSDK 包（抖音小游戏 Unity SDK）。切到字节小游戏平台并
+	//       导入该 SDK 后，TT.GetSystemInfo() 才可用；其他平台本方法整个被裁掉。
+	// 作用：字节小游戏不同运行环境（开发者工具/Windows/真机）的用户目录前缀不同，
+	//       这里统一成 ttfile://user/ 或 scfile://user/。
 	public static string GetTTPersistantPath()
 	{
 		switch (TT.GetSystemInfo().platform)
@@ -1056,6 +1098,10 @@ public class FrameBaseUtility
 #endif
 	}
 #if (OPPO_MINI_GAME || VIVO_MINI_GAME) && UNITY_WEBGL && !UNITY_EDITOR
+	// 【三方桥接：OPPO/VIVO 快游戏 JSLIB】
+	// 依赖：OPPO_MINI_GAME 或 VIVO_MINI_GAME 宏 + WebGL 发布包 + 对应快游戏 SDK/JSLIB
+	//       （QGMiniGame 包及实现 GetQuickGamePersistentPath 的 .jslib）。
+	//       EntryPoint 指定 JS 侧导出的真实符号名。切平台 + 导入 SDK 后可用。
 	[System.Runtime.InteropServices.DllImport("__Internal", EntryPoint = "GetQuickGamePersistentPath")]
 	private static extern string getQuickGamePersistentPath();
 #endif

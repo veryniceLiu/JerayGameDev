@@ -1,3 +1,17 @@
+// ============================================================================
+// 【三方 SDK：小游戏平台能力聚合层（分享/快捷方式/侧边栏）】
+// ----------------------------------------------------------------------------
+// 依赖：按平台宏择一的 WebGL 小游戏 SDK：
+//   - BYTE_DANCE → TTSDK + TTSDK.UNBridgeLib.LitJson（字节：分享/快捷方式/侧边栏）
+//   - OPPO/VIVO  → QGMiniGame（仅快捷方式，QG.InstallShortcut 签名两家略有差异）
+//   需"导入对应 SDK + 切平台宏 + 出 WebGL 包"；其他平台各能力 isXxxSupported 返回
+//   false，调用走 complete(false) 空实现，业务层无需判平台。
+//
+// 【回调安全：createCallback + mCallbackVersion】小游戏 SDK 回调可能延迟甚至永不返回，
+//   期间对象可能已销毁。createCallback 捕获创建时的 version，回调时校验
+//   version==mCallbackVersion 且未 settled，保证：只回调一次 + 销毁后不再回调业务。
+//   这是本工程跨异步 SDK 回调的通用防护范式（ADManager 用 requestID 做同类事）。
+// ============================================================================
 using System;
 using static FrameBaseHotFix;
 using static UnityUtility;

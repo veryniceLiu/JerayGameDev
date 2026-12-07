@@ -22,7 +22,7 @@ MonoBehaviour:
   HotFixList:
   - Frame_HotFix
   - HotFix
-  AndroidPluginBundleName: com.your.packagename
+  AndroidPluginBundleName: com.DefaultCompany.UnityGameDev
   HotFixDllAesKey: 1234567890ABCDEF1234567890ABCDEF
   HotFixDllAesIV: FEDCBA0987654321FEDCBA0987654321
   NetPacketEncryptKey: FEDCBA0987654321FEDCBA0987654321

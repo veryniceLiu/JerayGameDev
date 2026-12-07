@@ -3,6 +3,7 @@ using static StringUtility;
 using static FrameBase;
 using static FrameBaseUtility;
 using static FileUtility;
+using static GameBase;
 
 public class LaunchSceneFileList : SceneProcedure
 {
@@ -12,7 +13,7 @@ public class LaunchSceneFileList : SceneProcedure
 		logBase("[BOOT] LaunchSceneFileList.init begin");
 		base.init();
 		mAssetVersionSystem.setRemoteDynamicDownloadList(null);
-		//mUIDownload.setDownloadInfo("正在获取资源信息...");
+		mUIDemo?.setDownloadInfo("正在获取资源信息...");
 		// 普通HTTP静态资源服没有OBS列举接口,直接下载FileList并计算MD5
 		string fileListURL = LaunchSceneConfig.getVersionResourceURL(mAssetVersionSystem.getRemoteVersion()) + FILE_LIST;
 		logBase("[BOOT] LaunchSceneFileList.request FileList MD5 begin:" + fileListURL);

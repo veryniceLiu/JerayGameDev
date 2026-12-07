@@ -1,6 +1,20 @@
 ﻿using System.Collections.Generic;
 using static FrameUtility;
 
+// ============================================================================
+// 【命令模式：命令基类】—— 本工程所有"动作"的最小执行单元
+// ----------------------------------------------------------------------------
+// 继承关系：Command : ClassObject（走对象池，不 new，用 CommandSystem.newCmd 获取）。
+// 生命周期：newCmd 取对象 → setReceiver/setDelayTime 等设置 → 由 CommandSystem
+//           在合适时机 execute() → destroy 回收进池 → resetProperty 清空状态。
+//
+// 关键约定（易踩坑）：
+//   - mCmdID 在构造时分配且 resetProperty 不重置：它标识"命令对象本身"，跨复用保持一致；
+//     而命令"某次投递"的标识是 ClassObject.assignID（见 getAssignID），每次 new 不同。
+//     中断命令用的是 assignID，不是 mCmdID。
+//   - mResult/BYTE 等 BOOL 类型是框架的可空值包装，用来表示"部分命令才关心执行结果"。
+//   - 子类只需重写 execute()，并在 resetProperty() 里清空自己新增的字段。
+// ============================================================================
 // 命令基类
 public class Command : ClassObject
 {

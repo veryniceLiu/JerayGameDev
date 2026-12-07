@@ -48,8 +48,8 @@ public class UIGame : LayoutScript
 		mScaleKeyframes = getScale("pg01");
 		mCriticalSpriteName = mDamageNumber.getNumberStyle() + "_Critical";
 		mMissSpriteName = "miss";
-		// 需要去掉这句话才能看到伤害数字的显示
-		mAvatar.getParent().setActive(false);
+		// 调试遗留:这行会把Background整棵子树(Avatar/Speed/DamageNumber/Tile)全部隐藏,导致整个界面不可见
+		// mAvatar.getParent().setActive(false);
 	}
 	public override void onGameState()
 	{
@@ -67,19 +67,19 @@ public class UIGame : LayoutScript
 	public override void update(float elapsedTime)
 	{
 		base.update(elapsedTime);
-		// 测试特效播放
-		for (int i = 0; i < 20; ++i)
-		{
-			mEffectManager.playEffectAsyncAtPositionQuick(mPrefabList.random(), new(randomFloat(-100, 100), randomFloat(-100, 100)), 0);
-		}
-		// 测试伤害数字显示
-		for (int i = 0; i < 10; ++i)
-		{
-			showNumber(new Vector3(randomFloat(400, -400), randomFloat(400, -400)), randomInt(10, 10000));
-			showMiss(new Vector3(randomFloat(400, -400), randomFloat(400, -400)));
-			showCritical(new Vector3(randomFloat(400, -400), randomFloat(400, -400)), randomInt(10, 10000));
-		}
-	}
+        // 测试特效播放
+        for (int i = 0; i < 20; ++i)
+        {
+            mEffectManager.playEffectAsyncAtPositionQuick(mPrefabList.random(), new(randomFloat(-100, 100), randomFloat(-100, 100)), 0);
+        }
+        // 测试伤害数字显示
+        //for (int i = 0; i < 10; ++i)
+        //{
+        //	showNumber(new Vector3(randomFloat(400, -400), randomFloat(400, -400)), randomInt(10, 10000));
+        //	showMiss(new Vector3(randomFloat(400, -400), randomFloat(400, -400)));
+        //	showCritical(new Vector3(randomFloat(400, -400), randomFloat(400, -400)), randomInt(10, 10000));
+        //}
+    }
 	public void setAvatarPosition(Vector3 pos)
 	{
 		mAvatar.setPosition(pos);

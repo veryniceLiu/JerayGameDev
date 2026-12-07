@@ -1,3 +1,11 @@
+// ============================================================================
+// 【三方 SDK：微信小游戏文件系统适配层】
+// 依赖：UNITY_WEIXINMINIGAME 宏 + WeChatWASM（微信小游戏 Unity SDK）包，且 WebGL。
+//       切换平台宏并导入 SDK 后，WXBase.GetFileSystemManager() 才可用；非微信平台
+//       走空实现。
+// 差异点：微信 SDK 的 AccessSync 返回字符串 "access:ok"（见 LegalCode），不像字节
+//         返回 bool；ReadFile 走 success/fail 回调而非同步。这些差异都被本类抹平。
+// ============================================================================
 #if UNITY_WEIXINMINIGAME
 using WeChatWASM;
 #endif

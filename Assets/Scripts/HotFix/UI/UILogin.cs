@@ -49,6 +49,8 @@ public class UILogin : LayoutScript
 	//------------------------------------------------------------------------------------------------------------------------------
 	protected void onLoginClick()
 	{
+		// 诊断:确认点击回调是否真正触发,以及点击瞬间的网络连接状态。
+		// 恢复自更早会话删除的原始日志;仅日志,不影响任何逻辑,定位后可移除。
 		log("[HOTFIX] UILogin.onLoginClick, connected:" + mNetManager.isConnected());
 		if (mNetManager.isConnected())
 		{

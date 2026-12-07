@@ -1,4 +1,21 @@
-﻿using System;
+﻿// ============================================================================
+// 【WebSocket 网络连接（跨 TCP/WebGL 双实现的业务层）】
+// ----------------------------------------------------------------------------
+// 依赖：NativeWebSocket（Frame_Base/WebSocket/NativeWebSocket.cs 中的自研实现，非外部包）。
+//   同一份业务代码，底层 WebSocket 在编译期切换（详见 docs/NativeWebSocket双平台实现逐行解析.md）：
+//     - WebGL 发布包：走 JSLIB/浏览器 WebSocket，事件由 JS 回调直接打回主线程；
+//     - Editor/PC/移动：走 .NET ClientWebSocket，接收在后台线程，消息入队。
+//
+// 【关键平台差异 —— update 里的 DispatchMessageQueue 调用】
+//   只有非 WebGL（Native 分支）才需要每帧 pump 消息队列，因为 Native 的 OnMessage
+//   不会自动触发；WebGL 分支的 OnMessage 由 JS 回调直接触发，若再 pump 会无效/重复。
+//   这就是那句 #if !UNITY_WEBGL || UNITY_EDITOR 的原因，误删会导致编辑器下收不到消息。
+//
+// 【收包流程】OnMessage 收到字节 → 追加到 mInputBuffer → preParsePacket 拆包
+//   （CRC/长度/序列号/字段标记校验）→ 完整包入 mReceiveBuffer → update 主线程逐包
+//   parsePacket 成 NetPacket。分包/粘包由 StreamBuffer + EndOfMessage 处理。
+// ============================================================================
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using NativeWebSocket;

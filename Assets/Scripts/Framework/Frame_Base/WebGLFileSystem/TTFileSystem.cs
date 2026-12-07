@@ -1,4 +1,13 @@
-﻿#if BYTE_DANCE
+﻿// ============================================================================
+// 【三方 SDK：字节跳动小游戏文件系统适配层】
+// 依赖：BYTE_DANCE 宏 + TTSDK（抖音小游戏 Unity SDK）包，且构建为 WebGL 小游戏。
+//       切换平台宏并导入 SDK 后，TT.GetFileSystemManager() 才可用；非字节平台
+//       所有方法返回 false/null 空实现，可安全调用但无实际效果。
+// 作用：统一封装 TT SDK 的文件读写 API，让上层 FileUtility 无需关心平台差异。
+// 注意：readBytesAsync 用 while(isReading) yield 轮询，等 SDK 回调置位——这是
+//       小游戏 SDK 异步 API 适配成 Unity 协程的通用手法。
+// ============================================================================
+#if BYTE_DANCE
 using TTSDK;
 #endif
 using System.Collections;

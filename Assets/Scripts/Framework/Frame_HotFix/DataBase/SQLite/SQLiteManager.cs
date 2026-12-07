@@ -1,3 +1,18 @@
+// ============================================================================
+// 【三方库：SQLite 数据表管理器】
+// ----------------------------------------------------------------------------
+// 依赖：USE_SQLITE 宏 + Mono.Data.Sqlite 程序集（libsqlite3 / Mono.Data.Sqlite.dll）。
+//   - 是否要导入包：需要在 Package/Plugins 中放 Mono.Data.Sqlite.dll 及对应平台原生库；
+//     仅切平台不够（WebGL 无法动态加载 .so，见下方 #error）。
+//   - 平台限制：WebGL 明确不支持（用 #error 编译期拦截），因为 WebAssembly 不支持
+//     dlopen 动态链接 SQLite 原生库。
+//   - 未启用 USE_SQLITE 时整个类走文件末尾的空实现，可安全引用。
+//
+// 【加载流程要点】loadAllAsync 并发加载所有表，全部回调完成后：
+//   1) 逐表校验 isLoaded，任一失败就停止启动（数据库不可用时不能带病运行）；
+//   2) 之后才调 deleteUselessTempFile 清理旧缓存——原实现放在加载前清理，会因
+//      mDecryptFileName 尚未生成而误删全部可复用缓存（历史 bug 的修复点）。
+// ============================================================================
 #if USE_SQLITE
 #if UNITY_WEBGL
 #error "webgl not support sqlite! that will report error message:"

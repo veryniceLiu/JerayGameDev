@@ -9,6 +9,8 @@ using static PlatformUtility;
 
 public class PlatformIOS : PlatformInfo
 {
+	// iOS移动端默认走云后端;密钥未配置时由基类自动降级为本地文件夹
+	protected override STORAGE_BACKEND getDefaultStorageBackend() { return STORAGE_BACKEND.OBS; }
 	protected override BuildResult buildInternal(out string outputFullPath)
 	{
 		// 这里需要设置自己项目的ios参数

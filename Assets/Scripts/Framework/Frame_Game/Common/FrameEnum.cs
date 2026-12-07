@@ -17,6 +17,7 @@ public enum DOWNLOAD_ERROR : byte
 	VERIFY_FAILED,              // 文件校验失败
 	WRITE_FAILED,               // 更新文件写入本地失败
 	LOCAL_VERSION_HIGHER,       // 本地版本高于远端且安装包不是全量资源包,无法启动
+	CONNECT_TIMEOUT,            // 连接无响应或超时(服务端连接排队/耗尽),适合退避后重试
 }
 
 // x方向上要停靠的边界

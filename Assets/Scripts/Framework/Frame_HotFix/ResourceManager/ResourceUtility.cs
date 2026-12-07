@@ -12,6 +12,9 @@ using static FrameBaseDefine;
 // 提供URL加载、Resources加载等便捷静态方法,适用于临时或非托管资源加载场景
 public class ResourceUtility
 {
+	// 整体硬超时(秒):作为无进展超时之外的兜底,防止协程异常或连接挂起导致永久等待
+	public const int HARD_TIMEOUT = 120;
+
 	// 根据一个URL加载资源,一般都是一个网络资源
 	public static void loadAssetsFromUrl<T>(string url, AssetLoadCallback callback, DownloadCallback downloadingCallback = null) where T : UObject
 	{
@@ -128,6 +131,9 @@ public class ResourceUtility
 			float timer = 0.0f;
 			ulong lastDownloaded = 0;
 			using var www = UnityWebRequestAssetBundle.GetAssetBundle(url);
+			// Connection头由UnityWebRequest自动管理,手动设置会触发警告并与服务端
+			// keep-alive超时形成竞态关闭(Curl error 56 Connection was reset),故不设置。
+			www.timeout = HARD_TIMEOUT;
 			www.SendWebRequest();
 			while (!www.isDone)
 			{
@@ -259,7 +265,9 @@ public class ResourceUtility
 		float timer = 0.0f;
 		ulong lastDownloaded = 0;
 		using var www = unityWebRequest(url);
-		www.timeout = 0;
+		// Connection头由UnityWebRequest自动管理,手动设置会触发警告并与服务端
+		// keep-alive超时形成竞态关闭(Curl error 56 Connection was reset),故不设置。
+		www.timeout = HARD_TIMEOUT;
 		www.SendWebRequest();
 		DateTime startTime = DateTime.Now;
 		while (!www.isDone)

@@ -213,7 +213,26 @@ public class TileImageRenderer : MonoBehaviour
 		mMeshFilter.sharedMesh = mMesh;
 		if (mMeshRenderer.sharedMaterial == null)
 		{
-			mMeshRenderer.sharedMaterial = new(Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default"));
+			// URP的2D Sprite shader若未被任何material引用,打包时会被shader stripping剔除,
+			// Shader.Find在Player中返回null,new Material(null)会抛ArgumentNullException中断界面加载。
+			// 这里逐级兜底:优先URP 2D shader,其次内置Sprites/Default,最后UI/Default。
+			Shader shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
+			if (shader == null)
+			{
+				shader = Shader.Find("Sprites/Default");
+			}
+			if (shader == null)
+			{
+				shader = Shader.Find("UI/Default");
+			}
+			if (shader == null)
+			{
+				UnityEngine.Debug.LogError("TileImageRenderer.ensureInit: can not find any available shader");
+			}
+			else
+			{
+				mMeshRenderer.sharedMaterial = new(shader);
+			}
 		}
 		setSortingLayerName("Default");
 		setSortingOrder(0);

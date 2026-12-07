@@ -21,7 +21,8 @@ public class GBR
 
     // 需要添加auto generate LayoutScript start和auto generate LayoutScript end才会自动生成代码
     // auto generate LayoutScript start
-    public static UIGame mUIGame;
+	public static UIGame mUIGame;
 	public static UILogin mUILogin;
+	public static UITest mUITest;
     // auto generate LayoutScript end
 }

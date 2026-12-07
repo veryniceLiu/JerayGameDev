@@ -2,7 +2,9 @@
 // 框架中会用到的自定义宏,这里不包括引擎自己的宏
 public class FrameMacro
 {
-	public const string USE_QI_NIU_YUN = "USE_QI_NIU_YUN";				// 项目中是否使用七牛云
+	public const string USE_QI_NIU_YUN = "USE_QI_NIU_YUN";				// 项目中是否使用七牛云作为对象存储后端
+	public const string USE_OBS = "USE_OBS";							// 项目中是否使用华为云OBS作为对象存储后端
+	public const string USE_LOCAL_STORAGE = "USE_LOCAL_STORAGE";		// 项目中是否使用本地文件夹作为对象存储后端(本地调试)
 	public const string USE_HYBRID_CLR = "USE_HYBRID_CLR";				// 项目中是否用到了HybridCLR
 	public const string USE_OBFUZ = "USE_OBFUZ";						// 项目中是否用到了Obfuz
     public const string USE_SQLITE = "USE_SQLITE";						// 项目中是否用到了SQLite

@@ -11,7 +11,7 @@ public class GameReleaseWindow : GameEditorWindow
 {
 	protected PlatformInfo mPlatform;           // 平台逻辑实例
 	protected bool mAutoVersion = true;         // 是否在打包时自动生成版本号
-	protected bool mAutoUploadVersion = false;  // 是否在上传资源后自动更新版本号
+	protected bool mAutoUploadVersion = true;  // 是否在上传资源后自动更新版本号
 	protected bool mNeedCheckVersion = true;    // 打包时是否需要检查版本号是按照规则递增,避免生成错误的版本号,为了有时候方便调试,允许打包时使用之前的版本号
 	protected Vector2 mScrollPos;
 	public void start()
@@ -170,8 +170,8 @@ public class GameReleaseWindow : GameEditorWindow
 							MenuAssetBundle.packAssetBundle(mPlatform.mTarget, fullPathToProjectPath(mPlatform.mAssetBundleFullPath), false) &&
 							mPlatform.buildHotFix(false) &&
 							mPlatform.writeVersion() &&
-							mPlatform.writeFileList(mPlatform.mAssetBundleFullPath);// &&
-							//mPlatform.uploadResources(mAutoUploadVersion);
+							mPlatform.writeFileList(mPlatform.mAssetBundleFullPath) &&
+							mPlatform.uploadResources(mAutoUploadVersion);
 					}
 					else
 					{
@@ -193,8 +193,8 @@ public class GameReleaseWindow : GameEditorWindow
 							setBuildVersion(buildVersion) &&
 							mPlatform.buildHotFix(false) &&
 							mPlatform.writeVersion() &&
-							mPlatform.writeFileList(mPlatform.mAssetBundleFullPath);// &&
-							//mPlatform.uploadResources(mAutoUploadVersion);
+							mPlatform.writeFileList(mPlatform.mAssetBundleFullPath) &&
+							mPlatform.uploadResources(mAutoUploadVersion);
 					}
 					else
 					{
@@ -241,8 +241,8 @@ public class GameReleaseWindow : GameEditorWindow
 						_ = messageYesNo(packPreTip) &&
 							setBuildVersion(buildVersion) &&
 							MenuAssetBundle.packAssetBundle(mPlatform.mTarget, fullPathToProjectPath(mPlatform.mAssetBundleFullPath), false) &&
-							mPlatform.build(true, false);// &&
-							//mPlatform.uploadResources(mAutoUploadVersion);
+							mPlatform.build(true, false) &&
+							mPlatform.uploadResources(mAutoUploadVersion);
 					}
 					else
 					{
@@ -262,10 +262,10 @@ public class GameReleaseWindow : GameEditorWindow
 						}
 						_ = messageYesNo(packPreTip) &&
 							setBuildVersion(buildVersion) &&
-							mPlatform.build(true, false);//&&
+							mPlatform.build(true, false) &&
 							// 这里可以直接上传,当大版本更新不影响网络消息时,可以不用更新也能继续运行游戏
 							// 如果网络消息不兼容,则需要手动去更新大版本
-							//mPlatform.uploadResources(mAutoUploadVersion);
+							mPlatform.uploadResources(mAutoUploadVersion);
 					}
 					else
 					{
@@ -330,16 +330,16 @@ public class GameReleaseWindow : GameEditorWindow
 					if (button("上传测试资源", "Windows上会上传指定版本的启动器文件,其余文件从StreamingAssets中上传,其他平台都是从StreamingAsset中上传", 100, 35) &&
 						messageYesNo("确认上传版本号为" + mPlatform.mLocalVersion + "的资源?"))
 					{
-						_ = mPlatform.writeFileList(mPlatform.mAssetBundleFullPath);// &&
-							//mPlatform.uploadResources(mAutoUploadVersion);
+						_ = mPlatform.writeFileList(mPlatform.mAssetBundleFullPath) &&
+							mPlatform.uploadResources(mAutoUploadVersion);
 					}
 				}
 				else
 				{
 					if (button("上传正式资源", 100, 35) && messageYesNo("确认上传版本号为" + mPlatform.mLocalVersion + "的资源?"))
 					{
-						_ = mPlatform.writeFileList(mPlatform.mAssetBundleFullPath);//&&
-							//mPlatform.uploadResources(mAutoUploadVersion);
+						_ = mPlatform.writeFileList(mPlatform.mAssetBundleFullPath) &&
+							mPlatform.uploadResources(mAutoUploadVersion);
 					}
 				}
 			}

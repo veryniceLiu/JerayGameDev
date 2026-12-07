@@ -3317,6 +3317,12 @@ public class EditorCommonUtility
 	}
 	protected static BuildResult buildGame(string outputPath, BuildTarget target, BuildTargetGroup targetGroup, BuildOptions buildOptions)
 	{
+		// Android 打包强制仅 ARM64(64位),避免 OPPO 等机型提示"32位应用"
+		// 与 ProjectSettings.asset 的 AndroidTargetArchitectures: 2 保持一致,双重保险
+		if (target == BuildTarget.Android)
+		{
+			PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+		}
 		BuildPlayerOptions options = new();
 		options.scenes = new string[] { START_SCENE };
 		options.locationPathName = outputPath;

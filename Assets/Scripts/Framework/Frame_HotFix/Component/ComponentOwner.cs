@@ -4,6 +4,24 @@ using static UnityUtility;
 using static FrameUtility;
 using static FrameBaseHotFix;
 
+// ============================================================================
+// 【组件宿主】—— 组件容器 + 命令接收者（继承 CommandReceiver）
+// ----------------------------------------------------------------------------
+// 双重身份：既是"能添加/管理 GameComponent 的容器"，又是"能接收命令的对象"。
+// 因此宿主既可以 addComponent 挂组件，也可以作为命令的 receiver。
+//
+// 【两套容器，各司其职】
+//   mAllComponentTypeList : Type → 组件，用于按类型快速查找（getComponent 等）
+//   mComponentList        : 有序列表，保存组件的"更新顺序"，update/lateUpdate/
+//     fixedUpdate 遍历它。两者内容一致，一个管查找、一个管顺序。
+//   mDisableTypeList：临时禁用某些类型组件的更新（不销毁，只是跳过 update）。
+//   mDontAutoCreateType：initComponents 自动创建时要跳过的类型。
+//
+// 【线程/迭代安全】update 遍历中每次都检查 mComponentList.count()==0 和 isDestroy()，
+//   因为组件回调里可能销毁宿主或清空列表——这是本类大量"重复判断"的原因，勿删。
+//
+// 【组件的创建不用 new】统一走 CLASS(type)/CLASS<T>() 从对象池取，销毁走 UN_CLASS。
+// ============================================================================
 // 组件拥有者,只有继承了组件拥有者的类才能够添加组件
 public abstract class ComponentOwner : CommandReceiver
 {

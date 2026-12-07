@@ -131,14 +131,21 @@ public abstract class GameHotFixBase<T> where T : GameHotFixBase<T>
 		log("启动游戏耗时:" + (int)(DateTime.Now - mGameFrameworkHotFix.getStartTime()).TotalMilliseconds + "毫秒");
 		if (mAutoCallFinish)
 		{
-			log("[HOTFIX] GameHotFixBase.onAllLoaded finishCallback begin");
-			mFinishCallback?.Invoke();
-			log("[HOTFIX] GameHotFixBase.onAllLoaded finishCallback done");
+			finishAndEnterScene();
 		}
+	}
+	// 完成启动:触发finishCallback(销毁AOT框架)并进入主场景。
+	// 当子类在构造中把mAutoCallFinish置为false时,需自行在合适的时机(如过渡界面加载完成回调)手动调用此方法,
+	// 否则既不会销毁AOT也不会进入主场景。拆出此方法是为了让"销毁AOT"和"进入主场景"作为不可分割的整体一起延迟。
+	protected void finishAndEnterScene()
+	{
+		log("[HOTFIX] GameHotFixBase.finishAndEnterScene finishCallback begin");
+		mFinishCallback?.Invoke();
+		log("[HOTFIX] GameHotFixBase.finishAndEnterScene finishCallback done");
 		// 进入主场景
-		log("[HOTFIX] GameHotFixBase.onAllLoaded enterScene begin:" + getStartGameSceneType());
+		log("[HOTFIX] GameHotFixBase.finishAndEnterScene enterScene begin:" + getStartGameSceneType());
 		enterScene(getStartGameSceneType());
-		log("[HOTFIX] GameHotFixBase.onAllLoaded enterScene done");
+		log("[HOTFIX] GameHotFixBase.finishAndEnterScene enterScene done");
 	}
 	protected abstract void registerAll();
 	protected abstract void registerAllTable();

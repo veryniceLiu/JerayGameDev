@@ -17,11 +17,7 @@
     <type fullname="FramworkParam" preserve="all" />
     <type fullname="GameEntryBase" preserve="all" />
     <type fullname="GameFileInfo" preserve="all" />
-    <type fullname="HID" preserve="all" />
-    <type fullname="HIDD_ATTRIBUTES" preserve="all" />
-    <type fullname="HIDP_CAPS" preserve="all" />
     <type fullname="IFramework" preserve="all" />
-    <type fullname="Kernel32" preserve="all" />
     <type fullname="LOAD_SOURCE" preserve="all" />
     <type fullname="LOAD_STATE" preserve="all" />
     <type fullname="NativeWebSocket.WebSocket" preserve="all" />
@@ -32,13 +28,6 @@
     <type fullname="NativeWebSocket.WebSocketMessageEventHandler" preserve="all" />
     <type fullname="NativeWebSocket.WebSocketOpenEventHandler" preserve="all" />
     <type fullname="NativeWebSocket.WebSocketState" preserve="all" />
-    <type fullname="PROCESS_INFORMATION" preserve="all" />
-    <type fullname="ProcessCreationFlags" preserve="all" />
-    <type fullname="SP_DEVICE_INTERFACE_DATA" preserve="all" />
-    <type fullname="SP_DEVICE_INTERFACE_DETAIL_DATA" preserve="all" />
-    <type fullname="SP_DEVINFO_DATA" preserve="all" />
-    <type fullname="STARTUPINFO" preserve="all" />
-    <type fullname="SetupAPI" preserve="all" />
     <type fullname="StringBytesCallback" preserve="all" />
     <type fullname="StringCallback" preserve="all" />
     <type fullname="StringListCallback" preserve="all" />
@@ -48,6 +37,93 @@
   </assembly>
   <assembly fullname="Newtonsoft.Json">
     <type fullname="Newtonsoft.Json.JsonConvert" preserve="all" />
+  </assembly>
+  <assembly fullname="System">
+    <type fullname="System.CodeDom.Compiler.GeneratedCodeAttribute" preserve="all" />
+    <type fullname="System.Collections.Generic.Queue`1" preserve="all" />
+    <type fullname="System.Collections.Generic.Queue`1/Enumerator" preserve="all" />
+    <type fullname="System.Collections.Generic.Stack`1" preserve="all" />
+    <type fullname="System.Collections.Generic.Stack`1/Enumerator" preserve="all" />
+    <type fullname="System.Collections.Specialized.NameValueCollection" preserve="all" />
+    <type fullname="System.ComponentModel.EditorBrowsableAttribute" preserve="all" />
+    <type fullname="System.ComponentModel.EditorBrowsableState" preserve="all" />
+    <type fullname="System.Diagnostics.DataReceivedEventArgs" preserve="all" />
+    <type fullname="System.Diagnostics.DataReceivedEventHandler" preserve="all" />
+    <type fullname="System.Diagnostics.Process" preserve="all" />
+    <type fullname="System.Diagnostics.ProcessStartInfo" preserve="all" />
+    <type fullname="System.IO.Compression.CompressionLevel" preserve="all" />
+    <type fullname="System.Net.CredentialCache" preserve="all" />
+    <type fullname="System.Net.Dns" preserve="all" />
+    <type fullname="System.Net.EndPoint" preserve="all" />
+    <type fullname="System.Net.HttpStatusCode" preserve="all" />
+    <type fullname="System.Net.HttpVersion" preserve="all" />
+    <type fullname="System.Net.HttpWebRequest" preserve="all" />
+    <type fullname="System.Net.HttpWebResponse" preserve="all" />
+    <type fullname="System.Net.ICredentials" preserve="all" />
+    <type fullname="System.Net.IPAddress" preserve="all" />
+    <type fullname="System.Net.IPEndPoint" preserve="all" />
+    <type fullname="System.Net.Security.RemoteCertificateValidationCallback" preserve="all" />
+    <type fullname="System.Net.Security.SslPolicyErrors" preserve="all" />
+    <type fullname="System.Net.ServicePointManager" preserve="all" />
+    <type fullname="System.Net.Sockets.AddressFamily" preserve="all" />
+    <type fullname="System.Net.Sockets.ProtocolType" preserve="all" />
+    <type fullname="System.Net.Sockets.Socket" preserve="all" />
+    <type fullname="System.Net.Sockets.SocketError" preserve="all" />
+    <type fullname="System.Net.Sockets.SocketException" preserve="all" />
+    <type fullname="System.Net.Sockets.SocketFlags" preserve="all" />
+    <type fullname="System.Net.Sockets.SocketOptionLevel" preserve="all" />
+    <type fullname="System.Net.Sockets.SocketOptionName" preserve="all" />
+    <type fullname="System.Net.Sockets.SocketShutdown" preserve="all" />
+    <type fullname="System.Net.Sockets.SocketType" preserve="all" />
+    <type fullname="System.Net.WebException" preserve="all" />
+    <type fullname="System.Net.WebExceptionStatus" preserve="all" />
+    <type fullname="System.Net.WebHeaderCollection" preserve="all" />
+    <type fullname="System.Net.WebRequest" preserve="all" />
+    <type fullname="System.Net.WebResponse" preserve="all" />
+    <type fullname="System.Net.WebSockets.ClientWebSocket" preserve="all" />
+    <type fullname="System.Net.WebSockets.ClientWebSocketOptions" preserve="all" />
+    <type fullname="System.Net.WebSockets.WebSocket" preserve="all" />
+    <type fullname="System.Net.WebSockets.WebSocketCloseStatus" preserve="all" />
+    <type fullname="System.Net.WebSockets.WebSocketError" preserve="all" />
+    <type fullname="System.Net.WebSockets.WebSocketException" preserve="all" />
+    <type fullname="System.Net.WebSockets.WebSocketMessageType" preserve="all" />
+    <type fullname="System.Net.WebSockets.WebSocketReceiveResult" preserve="all" />
+    <type fullname="System.Net.WebSockets.WebSocketState" preserve="all" />
+    <type fullname="System.Security.Cryptography.X509Certificates.X509Certificate2" preserve="all" />
+    <type fullname="System.Security.Cryptography.X509Certificates.X509Chain" preserve="all" />
+    <type fullname="System.Security.Cryptography.X509Certificates.X509ChainPolicy" preserve="all" />
+    <type fullname="System.Security.Cryptography.X509Certificates.X509ChainStatus" preserve="all" />
+    <type fullname="System.Security.Cryptography.X509Certificates.X509ChainStatusFlags" preserve="all" />
+    <type fullname="System.Security.Cryptography.X509Certificates.X509RevocationFlag" preserve="all" />
+    <type fullname="System.Security.Cryptography.X509Certificates.X509RevocationMode" preserve="all" />
+    <type fullname="System.Security.Cryptography.X509Certificates.X509VerificationFlags" preserve="all" />
+    <type fullname="System.Text.RegularExpressions.Capture" preserve="all" />
+    <type fullname="System.Text.RegularExpressions.Group" preserve="all" />
+    <type fullname="System.Text.RegularExpressions.GroupCollection" preserve="all" />
+    <type fullname="System.Text.RegularExpressions.Match" preserve="all" />
+    <type fullname="System.Text.RegularExpressions.MatchCollection" preserve="all" />
+    <type fullname="System.Text.RegularExpressions.MatchEvaluator" preserve="all" />
+    <type fullname="System.Text.RegularExpressions.Regex" preserve="all" />
+    <type fullname="System.Text.RegularExpressions.RegexOptions" preserve="all" />
+    <type fullname="System.Uri" preserve="all" />
+  </assembly>
+  <assembly fullname="System.Core">
+    <type fullname="System.Collections.Generic.HashSet`1" preserve="all" />
+    <type fullname="System.Collections.Generic.HashSet`1/Enumerator" preserve="all" />
+    <type fullname="System.Linq.Enumerable" preserve="all" />
+  </assembly>
+  <assembly fullname="System.IO.Compression">
+    <type fullname="System.IO.Compression.ZipArchive" preserve="all" />
+    <type fullname="System.IO.Compression.ZipArchiveEntry" preserve="all" />
+    <type fullname="System.IO.Compression.ZipArchiveMode" preserve="all" />
+  </assembly>
+  <assembly fullname="System.IO.Compression.FileSystem">
+    <type fullname="System.IO.Compression.ZipFile" preserve="all" />
+    <type fullname="System.IO.Compression.ZipFileExtensions" preserve="all" />
+  </assembly>
+  <assembly fullname="System.Xml">
+    <type fullname="System.Xml.XmlNodeType" preserve="all" />
+    <type fullname="System.Xml.XmlReader" preserve="all" />
   </assembly>
   <assembly fullname="Unity.RenderPipelines.Core.Runtime">
     <type fullname="UnityEngine.Rendering.DebugManager" preserve="all" />
@@ -293,8 +369,7 @@
     <type fullname="UnityEngine.Networking.DownloadHandlerTexture" preserve="all" />
     <type fullname="UnityEngine.Networking.UnityWebRequestTexture" preserve="all" />
   </assembly>
-  <assembly fullname="netstandard">
-    <type fullname="Microsoft.Win32.SafeHandles.SafeFileHandle" preserve="all" />
+  <assembly fullname="mscorlib">
     <type fullname="System.Action" preserve="all" />
     <type fullname="System.Action`1" preserve="all" />
     <type fullname="System.Action`2" preserve="all" />
@@ -311,12 +386,9 @@
     <type fullname="System.Buffer" preserve="all" />
     <type fullname="System.Byte" preserve="all" />
     <type fullname="System.Char" preserve="all" />
-    <type fullname="System.CodeDom.Compiler.GeneratedCodeAttribute" preserve="all" />
     <type fullname="System.Collections.Generic.Dictionary`2" preserve="all" />
     <type fullname="System.Collections.Generic.Dictionary`2/Enumerator" preserve="all" />
     <type fullname="System.Collections.Generic.EqualityComparer`1" preserve="all" />
-    <type fullname="System.Collections.Generic.HashSet`1" preserve="all" />
-    <type fullname="System.Collections.Generic.HashSet`1/Enumerator" preserve="all" />
     <type fullname="System.Collections.Generic.ICollection`1" preserve="all" />
     <type fullname="System.Collections.Generic.IEnumerable`1" preserve="all" />
     <type fullname="System.Collections.Generic.IEnumerator`1" preserve="all" />
@@ -324,31 +396,20 @@
     <type fullname="System.Collections.Generic.KeyValuePair`2" preserve="all" />
     <type fullname="System.Collections.Generic.List`1" preserve="all" />
     <type fullname="System.Collections.Generic.List`1/Enumerator" preserve="all" />
-    <type fullname="System.Collections.Generic.Queue`1" preserve="all" />
-    <type fullname="System.Collections.Generic.Queue`1/Enumerator" preserve="all" />
-    <type fullname="System.Collections.Generic.Stack`1" preserve="all" />
-    <type fullname="System.Collections.Generic.Stack`1/Enumerator" preserve="all" />
     <type fullname="System.Collections.ICollection" preserve="all" />
     <type fullname="System.Collections.IComparer" preserve="all" />
     <type fullname="System.Collections.IEnumerable" preserve="all" />
     <type fullname="System.Collections.IEnumerator" preserve="all" />
     <type fullname="System.Collections.IList" preserve="all" />
     <type fullname="System.Collections.ObjectModel.ReadOnlyCollection`1" preserve="all" />
-    <type fullname="System.Collections.Specialized.NameValueCollection" preserve="all" />
     <type fullname="System.Comparison`1" preserve="all" />
-    <type fullname="System.ComponentModel.EditorBrowsableAttribute" preserve="all" />
-    <type fullname="System.ComponentModel.EditorBrowsableState" preserve="all" />
     <type fullname="System.Convert" preserve="all" />
     <type fullname="System.DateTime" preserve="all" />
     <type fullname="System.DayOfWeek" preserve="all" />
     <type fullname="System.Delegate" preserve="all" />
-    <type fullname="System.Diagnostics.DataReceivedEventArgs" preserve="all" />
-    <type fullname="System.Diagnostics.DataReceivedEventHandler" preserve="all" />
     <type fullname="System.Diagnostics.DebuggableAttribute" preserve="all" />
     <type fullname="System.Diagnostics.DebuggableAttribute/DebuggingModes" preserve="all" />
     <type fullname="System.Diagnostics.DebuggerHiddenAttribute" preserve="all" />
-    <type fullname="System.Diagnostics.Process" preserve="all" />
-    <type fullname="System.Diagnostics.ProcessStartInfo" preserve="all" />
     <type fullname="System.Diagnostics.StackFrame" preserve="all" />
     <type fullname="System.Diagnostics.StackTrace" preserve="all" />
     <type fullname="System.Double" preserve="all" />
@@ -356,18 +417,11 @@
     <type fullname="System.Exception" preserve="all" />
     <type fullname="System.GC" preserve="all" />
     <type fullname="System.Globalization.CultureInfo" preserve="all" />
-    <type fullname="System.Guid" preserve="all" />
     <type fullname="System.IAsyncResult" preserve="all" />
     <type fullname="System.IComparable`1" preserve="all" />
     <type fullname="System.IDisposable" preserve="all" />
     <type fullname="System.IEquatable`1" preserve="all" />
     <type fullname="System.IFormatProvider" preserve="all" />
-    <type fullname="System.IO.Compression.CompressionLevel" preserve="all" />
-    <type fullname="System.IO.Compression.ZipArchive" preserve="all" />
-    <type fullname="System.IO.Compression.ZipArchiveEntry" preserve="all" />
-    <type fullname="System.IO.Compression.ZipArchiveMode" preserve="all" />
-    <type fullname="System.IO.Compression.ZipFile" preserve="all" />
-    <type fullname="System.IO.Compression.ZipFileExtensions" preserve="all" />
     <type fullname="System.IO.Directory" preserve="all" />
     <type fullname="System.IO.DirectoryInfo" preserve="all" />
     <type fullname="System.IO.File" preserve="all" />
@@ -384,47 +438,8 @@
     <type fullname="System.Int16" preserve="all" />
     <type fullname="System.Int32" preserve="all" />
     <type fullname="System.Int64" preserve="all" />
-    <type fullname="System.IntPtr" preserve="all" />
-    <type fullname="System.Linq.Enumerable" preserve="all" />
     <type fullname="System.Math" preserve="all" />
     <type fullname="System.MulticastDelegate" preserve="all" />
-    <type fullname="System.Net.CredentialCache" preserve="all" />
-    <type fullname="System.Net.Dns" preserve="all" />
-    <type fullname="System.Net.EndPoint" preserve="all" />
-    <type fullname="System.Net.HttpStatusCode" preserve="all" />
-    <type fullname="System.Net.HttpVersion" preserve="all" />
-    <type fullname="System.Net.HttpWebRequest" preserve="all" />
-    <type fullname="System.Net.HttpWebResponse" preserve="all" />
-    <type fullname="System.Net.ICredentials" preserve="all" />
-    <type fullname="System.Net.IPAddress" preserve="all" />
-    <type fullname="System.Net.IPEndPoint" preserve="all" />
-    <type fullname="System.Net.Security.RemoteCertificateValidationCallback" preserve="all" />
-    <type fullname="System.Net.Security.SslPolicyErrors" preserve="all" />
-    <type fullname="System.Net.ServicePointManager" preserve="all" />
-    <type fullname="System.Net.Sockets.AddressFamily" preserve="all" />
-    <type fullname="System.Net.Sockets.ProtocolType" preserve="all" />
-    <type fullname="System.Net.Sockets.Socket" preserve="all" />
-    <type fullname="System.Net.Sockets.SocketError" preserve="all" />
-    <type fullname="System.Net.Sockets.SocketException" preserve="all" />
-    <type fullname="System.Net.Sockets.SocketFlags" preserve="all" />
-    <type fullname="System.Net.Sockets.SocketOptionLevel" preserve="all" />
-    <type fullname="System.Net.Sockets.SocketOptionName" preserve="all" />
-    <type fullname="System.Net.Sockets.SocketShutdown" preserve="all" />
-    <type fullname="System.Net.Sockets.SocketType" preserve="all" />
-    <type fullname="System.Net.WebException" preserve="all" />
-    <type fullname="System.Net.WebExceptionStatus" preserve="all" />
-    <type fullname="System.Net.WebHeaderCollection" preserve="all" />
-    <type fullname="System.Net.WebRequest" preserve="all" />
-    <type fullname="System.Net.WebResponse" preserve="all" />
-    <type fullname="System.Net.WebSockets.ClientWebSocket" preserve="all" />
-    <type fullname="System.Net.WebSockets.ClientWebSocketOptions" preserve="all" />
-    <type fullname="System.Net.WebSockets.WebSocket" preserve="all" />
-    <type fullname="System.Net.WebSockets.WebSocketCloseStatus" preserve="all" />
-    <type fullname="System.Net.WebSockets.WebSocketError" preserve="all" />
-    <type fullname="System.Net.WebSockets.WebSocketException" preserve="all" />
-    <type fullname="System.Net.WebSockets.WebSocketMessageType" preserve="all" />
-    <type fullname="System.Net.WebSockets.WebSocketReceiveResult" preserve="all" />
-    <type fullname="System.Net.WebSockets.WebSocketState" preserve="all" />
     <type fullname="System.NotSupportedException" preserve="all" />
     <type fullname="System.Nullable`1" preserve="all" />
     <type fullname="System.Object" preserve="all" />
@@ -457,10 +472,8 @@
     <type fullname="System.Runtime.CompilerServices.TaskAwaiter" preserve="all" />
     <type fullname="System.Runtime.CompilerServices.TaskAwaiter`1" preserve="all" />
     <type fullname="System.Runtime.CompilerServices.TupleElementNamesAttribute" preserve="all" />
-    <type fullname="System.Runtime.InteropServices.Marshal" preserve="all" />
     <type fullname="System.Runtime.InteropServices.OSPlatform" preserve="all" />
     <type fullname="System.Runtime.InteropServices.RuntimeInformation" preserve="all" />
-    <type fullname="System.Runtime.InteropServices.SafeHandle" preserve="all" />
     <type fullname="System.RuntimeFieldHandle" preserve="all" />
     <type fullname="System.RuntimeTypeHandle" preserve="all" />
     <type fullname="System.Security.Cryptography.Aes" preserve="all" />
@@ -472,28 +485,12 @@
     <type fullname="System.Security.Cryptography.MD5CryptoServiceProvider" preserve="all" />
     <type fullname="System.Security.Cryptography.SymmetricAlgorithm" preserve="all" />
     <type fullname="System.Security.Cryptography.X509Certificates.X509Certificate" preserve="all" />
-    <type fullname="System.Security.Cryptography.X509Certificates.X509Certificate2" preserve="all" />
-    <type fullname="System.Security.Cryptography.X509Certificates.X509Chain" preserve="all" />
-    <type fullname="System.Security.Cryptography.X509Certificates.X509ChainPolicy" preserve="all" />
-    <type fullname="System.Security.Cryptography.X509Certificates.X509ChainStatus" preserve="all" />
-    <type fullname="System.Security.Cryptography.X509Certificates.X509ChainStatusFlags" preserve="all" />
-    <type fullname="System.Security.Cryptography.X509Certificates.X509RevocationFlag" preserve="all" />
-    <type fullname="System.Security.Cryptography.X509Certificates.X509RevocationMode" preserve="all" />
-    <type fullname="System.Security.Cryptography.X509Certificates.X509VerificationFlags" preserve="all" />
     <type fullname="System.Single" preserve="all" />
     <type fullname="System.Span`1" preserve="all" />
     <type fullname="System.String" preserve="all" />
     <type fullname="System.StringComparison" preserve="all" />
     <type fullname="System.StringSplitOptions" preserve="all" />
     <type fullname="System.Text.Encoding" preserve="all" />
-    <type fullname="System.Text.RegularExpressions.Capture" preserve="all" />
-    <type fullname="System.Text.RegularExpressions.Group" preserve="all" />
-    <type fullname="System.Text.RegularExpressions.GroupCollection" preserve="all" />
-    <type fullname="System.Text.RegularExpressions.Match" preserve="all" />
-    <type fullname="System.Text.RegularExpressions.MatchCollection" preserve="all" />
-    <type fullname="System.Text.RegularExpressions.MatchEvaluator" preserve="all" />
-    <type fullname="System.Text.RegularExpressions.Regex" preserve="all" />
-    <type fullname="System.Text.RegularExpressions.RegexOptions" preserve="all" />
     <type fullname="System.Text.StringBuilder" preserve="all" />
     <type fullname="System.Threading.AutoResetEvent" preserve="all" />
     <type fullname="System.Threading.CancellationToken" preserve="all" />
@@ -513,11 +510,8 @@
     <type fullname="System.UInt16" preserve="all" />
     <type fullname="System.UInt32" preserve="all" />
     <type fullname="System.UInt64" preserve="all" />
-    <type fullname="System.Uri" preserve="all" />
     <type fullname="System.ValueTuple`2" preserve="all" />
     <type fullname="System.ValueType" preserve="all" />
     <type fullname="System.Version" preserve="all" />
-    <type fullname="System.Xml.XmlNodeType" preserve="all" />
-    <type fullname="System.Xml.XmlReader" preserve="all" />
   </assembly>
 </linker>

@@ -67,6 +67,15 @@ public static class HotfixAutomation
 			case "BUILD_REMOTE_HOTFIX_0_1_2":
 				buildRemoteHotfix("0.1.2");
 				break;
+			case "UPLOAD_ONLY":
+				uploadOnly("0.1.1");
+				break;
+			case "UPLOAD_ONLY_0_2_1":
+				uploadOnly("0.2.1");
+				break;
+			case "BUILD_AND_UPLOAD_0_1_2":
+				buildAndUpload("0.1.2");
+				break;
 			default:
 				throw new InvalidOperationException("未知命令:" + command);
 		}
@@ -118,6 +127,48 @@ public static class HotfixAutomation
 		Debug.Log("[HOTFIX_AUTOMATION] 远端热更资源生成完成,版本:" + version + ",路径:" + platform.mAssetBundleFullPath);
 	}
 
+	// 仅上传当前 StreamingAssets 中已有的资源到资源服,验证上传链路(不重新打包)
+	private static void uploadOnly(string version)
+	{
+		PlatformInfo platform = createPlatform(version);
+		platform.writeVersion();
+		if (!platform.writeFileList(platform.mAssetBundleFullPath))
+		{
+			throw new System.InvalidOperationException("FileList写入失败,请查看Editor.log");
+		}
+		if (!platform.uploadResources(false))
+		{
+			throw new System.InvalidOperationException("上传失败,请查看Editor.log");
+		}
+		if (!platform.uploadVersion())
+		{
+			throw new System.InvalidOperationException("版本号上传失败,请查看Editor.log");
+		}
+		Debug.Log("[HOTFIX_AUTOMATION] 资源+版本号上传完成,远端根目录:" + LocalFolderStorageSystem.get().getLocalRoot());
+	}
+	// 完整链路:打包AB + 生成热更dll + 写版本号/文件列表 + 上传
+	private static void buildAndUpload(string version)
+	{
+		PlatformInfo platform = createPlatform(version);
+		if (!MenuAssetBundle.packAssetBundle(platform.mTarget, fullPathToProjectPath(platform.mAssetBundleFullPath), false))
+		{
+			throw new System.InvalidOperationException("打包AB失败,请查看Editor.log");
+		}
+		if (!platform.buildHotFix(false))
+		{
+			throw new System.InvalidOperationException("热更DLL生成失败,请查看Editor.log");
+		}
+		platform.writeVersion();
+		if (!platform.writeFileList(platform.mAssetBundleFullPath))
+		{
+			throw new System.InvalidOperationException("FileList写入失败,请查看Editor.log");
+		}
+		if (!platform.uploadResources(false))
+		{
+			throw new System.InvalidOperationException("上传失败,请查看Editor.log");
+		}
+		Debug.Log("[HOTFIX_AUTOMATION] 打包+上传完成,版本:" + version + ",远端根目录:" + LocalFolderStorageSystem.get().getLocalRoot());
+	}
 	private static void writeResult(string content)
 	{
 		File.WriteAllText(RESULT_FILE, content);

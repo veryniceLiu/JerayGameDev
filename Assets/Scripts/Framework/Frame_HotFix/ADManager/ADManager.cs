@@ -1,4 +1,22 @@
-﻿using System;
+﻿// ============================================================================
+// 【三方 SDK：广告（激励视频 / 插屏）统一封装】
+// ----------------------------------------------------------------------------
+// 依赖：四个小游戏平台 SDK，按平台宏择一，均为 WebGL 发布包才生效：
+//   - BYTE_DANCE        → TTSDK        （字节：TT.CreateRewardedVideoAd）
+//   - OPPO/VIVO_MINI_GAME → QGMiniGame  （快游戏：QG.CreateRewardedVideoAd）
+//   - UNITY_WEIXINMINIGAME→ WeChatWASM   （微信：WXSDKManagerHandler）
+//   结论：C# 侧不装 NuGet 包，但必须"导入对应平台 SDK + 切到该平台宏"，否则
+//   这些 using 和类型不存在。Editor/普通 App 平台：showAd 直接回调 success（假成功），
+//   不接任何 SDK，方便开发调试。
+// 另依赖 Newtonsoft.Json：解析插屏后台开关配置（Json.NET 包，全平台）。
+//
+// 【状态机关键】mRequestID 每次请求自增，所有异步回调都校验 requestID==mRequestID，
+//   防止"上一个广告的回调"污染当前请求（超时后旧回调才回来是常见竞态）。
+//   展示广告前暂停时间(Time.timeScale=0)和音频，finishAd 时恢复 mPreviousTimeScale。
+// 【超时兜底】LOAD_TIMEOUT=30s，update 里检测 mAdRequestPending 超时强制失败，
+//   避免 SDK 不回调导致卡死在暂停状态。
+// ============================================================================
+using System;
 using System.Globalization;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;

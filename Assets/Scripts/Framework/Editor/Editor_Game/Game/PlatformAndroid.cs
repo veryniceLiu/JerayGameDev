@@ -9,6 +9,8 @@ using static PlatformUtility;
 
 public class PlatformAndroid : PlatformInfo
 {
+	// Android移动端默认走云后端;密钥未配置时由基类自动降级为本地文件夹
+	protected override STORAGE_BACKEND getDefaultStorageBackend() { return STORAGE_BACKEND.OBS; }
 	protected override BuildResult buildInternal(out string outputFullPath)
 	{
 		log("已自动填充Android密码");

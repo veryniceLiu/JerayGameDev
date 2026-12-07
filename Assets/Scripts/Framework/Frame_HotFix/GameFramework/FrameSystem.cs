@@ -4,6 +4,27 @@ using static UnityUtility;
 using static FrameBaseUtility;
 using static MathUtility;
 
+// ============================================================================
+// 【框架系统基类】—— 所有"管理器"（Manager/System）的父类，也是热更框架顶层节点
+// ----------------------------------------------------------------------------
+// 继承链：FrameSystem : ComponentOwner : CommandReceiver : ClassObject。
+// 每个 FrameSystem 就是一个全局管理器（如 CommandSystem/CameraManager/NetManager），
+// 由 GameFrameworkHotFix.registeFrameSystem 注册并按 order 排序、统一驱动。
+//
+// 【四阶段初始化，顺序不可乱】
+//   1) preInitAsync(callback)：最早，异步，做不依赖其他系统的准备
+//   2) initAsync(callback)   ：异步，可依赖 preInitAsync 的结果（如加载配置）
+//   3) init()                ：同步，创建组件节点、initComponents()
+//   4) lateInit()            ：同步，所有系统 init 完后再调，处理跨系统依赖
+//   GameFrameworkHotFix 会"先跑完所有系统的 preInitAsync，再跑所有 initAsync，
+//   再统一 init/lateInit"——是"按阶段"而非"按系统"推进，避免 A 系统 init 时
+//   B 系统还没 init。
+//
+// 【order 三元组】initOrder/updateOrder/destroyOrder 分别决定初始化、更新、销毁顺序；
+//   -1 表示用注册顺序。特别注意 ResourceManager 最后销毁（清理资源兜底），
+//   LayoutManager 最后更新（等所有游戏逻辑 update 完再刷 UI）。
+// mCreateObject：默认 false，避免为每个管理器在场景里生成一个可见节点。
+// ============================================================================
 // 系统组件基类,一般都是管理器
 public class FrameSystem : ComponentOwner
 {
